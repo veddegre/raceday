@@ -1,0 +1,75 @@
+# Race Day
+
+Scoring and OBS overlays for a six-lane Hot Wheels race. Heats of six, top three cars move on, championship is six races with every car in every lane. Operator page, placement log, and TV overlays.
+
+**Do not commit** `operator.password` or `raceday-state.json`. They are gitignored.
+
+---
+
+## Run locally
+
+```bash
+python3 server.py
+```
+
+- Operator: http://127.0.0.1:8080/
+- Lanes overlay: http://127.0.0.1:8080/overlay/lanes
+- Heat bug: http://127.0.0.1:8080/overlay/bug
+- Podium: http://127.0.0.1:8080/overlay/podium
+- Results log: http://127.0.0.1:8080/log
+
+The operator password is printed on start and stored in `operator.password`.
+
+---
+
+## Ubuntu VM (keep it running)
+
+Create a system user `raceday` (no login shell) and run the app as that user.
+
+```bash
+sudo bash deploy/setup-ubuntu.sh
+```
+
+That will:
+
+1. Create `raceday` if it does not exist  
+   (`useradd --system --user-group --home-dir /opt/raceday --shell /usr/sbin/nologin`)
+2. Clone or update `/opt/raceday`
+3. `chown -R raceday:raceday /opt/raceday`
+4. Install `deploy/raceday.service` and `systemctl enable --now raceday`
+
+By hand:
+
+```bash
+sudo apt update
+sudo apt install -y python3 git
+sudo useradd --system --user-group --home-dir /opt/raceday --shell /usr/sbin/nologin raceday
+sudo git clone https://github.com/veddegre/raceday.git /opt/raceday
+sudo chown -R raceday:raceday /opt/raceday
+sudo cp /opt/raceday/deploy/raceday.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now raceday
+sudo systemctl status raceday
+```
+
+Password:
+
+```bash
+sudo journalctl -u raceday -n 40 --no-pager
+```
+
+After an update:
+
+```bash
+cd /opt/raceday && sudo -u raceday git pull && sudo systemctl restart raceday
+```
+
+Do not publish port 8080. Put a Cloudflare Tunnel in front (`http://127.0.0.1:8080`). See [HOSTING.md](HOSTING.md).
+
+---
+
+## OBS
+
+Canvas **1920×1080**, two webcams (finish looking back up the track, start looking down). Source sizes and positions: [OBS-SETUP.md](OBS-SETUP.md).
+
+On campus Wi‑Fi, OBS browser sources use the public HTTPS hostname. Cameras on the start/finish laptops go through VDO.Ninja, not the tunnel.
