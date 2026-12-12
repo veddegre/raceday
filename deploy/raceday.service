@@ -1,0 +1,18 @@
+[Unit]
+Description=Race Day
+After=network.target
+
+[Service]
+Type=simple
+User=raceday
+Group=raceday
+WorkingDirectory=/opt/raceday
+ExecStart=/usr/bin/python3 /opt/raceday/server.py
+Restart=always
+RestartSec=2
+Environment=PORT=8080
+Environment=DATA_DIR=/opt/raceday
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

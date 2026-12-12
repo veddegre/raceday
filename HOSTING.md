@@ -6,34 +6,35 @@ Webcams still do **not** go through this tunnel. They go laptop â†’ VDO.Ninja â†
 
 ---
 
-## On your server
+## On your Ubuntu VM
+
+Create a system user `raceday` (no login shell) and run the app as that user.
+
+From a clone of this repo:
 
 ```bash
-cd /path/to/raceday
-python3 server.py
+sudo bash deploy/setup-ubuntu.sh
 ```
 
-Keep it up with systemd (Linux):
+That will:
 
-```ini
-# /etc/systemd/system/raceday.service
-[Unit]
-Description=Race Day
-After=network.target
+1. `useradd --system --user-group --home-dir /opt/raceday --shell /usr/sbin/nologin raceday`
+2. Clone or update `/opt/raceday`
+3. `chown -R raceday:raceday /opt/raceday`
+4. Install `deploy/raceday.service` and `systemctl enable --now raceday`
 
-[Service]
-WorkingDirectory=/path/to/raceday
-ExecStart=/usr/bin/python3 /path/to/raceday/server.py
-Restart=always
-User=YOUR_USER
-Environment=PORT=8080
-Environment=DATA_DIR=/path/to/raceday
+Or do it by hand:
 
-[Install]
-WantedBy=multi-user.target
+```bash
+sudo useradd --system --user-group --home-dir /opt/raceday --shell /usr/sbin/nologin raceday
+sudo git clone https://github.com/veddegre/raceday.git /opt/raceday
+sudo chown -R raceday:raceday /opt/raceday
+sudo cp /opt/raceday/deploy/raceday.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now raceday
 ```
 
-Listen on localhost if you want the tunnel to be the only path in. Default `0.0.0.0:8080` is fine as long as the host firewall does **not** publish 8080.
+Do not open port 8080 on the firewall. The Cloudflare Tunnel should be the only way in. Default bind is `0.0.0.0:8080`; that is fine if 8080 is not published.
 
 ---
 
