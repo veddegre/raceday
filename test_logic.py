@@ -1,4 +1,4 @@
-from load_test import run_in_process
+from load_test import finish_order, run_in_process
 from logic import (
     apply_action,
     championship_lane_order,
@@ -72,7 +72,7 @@ def finish_championship(state):
     for heat in view["current_round"]["heats"]:
         if heat["status"] == "complete":
             continue
-        racers = [lane["racer_id"] for lane in heat["lanes"] if lane["racer_id"]]
+        racers = finish_order(state["racers"], heat)
         for place, racer_id in enumerate(racers, start=1):
             state = apply_action(
                 state,
@@ -274,6 +274,43 @@ def test_placement_log():
     assert next(row["place"] for row in official if row["name"] == "Ana") == 2
 
 
+def test_tied_championship():
+    state = empty_state()
+    for name in ["Ana", "Ben", "Cara", "Drew", "Eve", "Finn"]:
+        state = apply_action(state, {"type": "add_racer", "name": name})
+    state = apply_action(state, {"type": "start_tournament"})
+    view = decorate(state)
+    for heat in view["current_round"]["heats"]:
+        for lane in heat["lanes"]:
+            if lane["racer_id"]:
+                state = apply_action(
+                    state,
+                    {
+                        "type": "set_place",
+                        "heat_id": heat["id"],
+                        "racer_id": lane["racer_id"],
+                        "place": lane["lane"],
+                    },
+                )
+        state = apply_action(state, {"type": "complete_heat", "heat_id": heat["id"]})
+    view = decorate(state)
+    assert {row["total"] for row in view["standings"]} == {21}
+    assert {row["place"] for row in view["standings"]} == {1}
+    assert all(row["tied"] for row in view["standings"])
+    assert all(row["payout"] is None for row in view["standings"])
+    paid = {row["payout_amount"] for row in view["standings"]}
+    assert len(paid) == 1
+    assert view["podium_next"]["tied"]
+    assert view["podium_next"]["place"] == 1
+    assert "Ana" in view["podium_next"]["display_name"]
+    assert "Finn" in view["podium_next"]["display_name"]
+    state = apply_action(state, {"type": "reveal_podium", "step": "next"})
+    view = decorate(state)
+    assert all(row["revealed"] for row in view["standings"])
+    assert view["podium_next"] is None
+    assert view["pot"]["shares"][0]["winner"].startswith("Tie")
+
+
 def test_department_field():
     result = run_in_process(24, 3)
     assert result["ok"], result["errors"]
@@ -291,5 +328,6 @@ if __name__ == "__main__":
     test_replay()
     test_pot_sheet()
     test_placement_log()
+    test_tied_championship()
     test_department_field()
     print("ok")

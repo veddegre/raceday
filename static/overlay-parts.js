@@ -32,7 +32,7 @@ export function statusBlock(state, round) {
       : "Moving on";
   const names = state.tournament_over
     ? (state.standings || []).map((row) =>
-        `<span>${escapeHtml(row.display_name)} ${placeLabel(row.place)}</span>`
+        `<span>${escapeHtml(row.display_name)} ${placeLabel(row.place, row.tied)}</span>`
       ).join("")
     : championship
       ? (state.standings || []).map((row) =>
@@ -71,7 +71,7 @@ function podiumStep(row, tone) {
   const shown = row.revealed;
   return `
     <div class="podium-step tone-${shown ? tone : "wait"} place-${row.place} ${shown ? "" : "is-hidden"} ${row.fresh ? "is-fresh" : ""}">
-      <div class="podium-rank">${placeLabel(row.place)}</div>
+      <div class="podium-rank">${placeLabel(row.place, row.tied)}</div>
       <div class="podium-who">${shown ? escapeHtml(row.display_name) : ""}</div>
       ${shown && row.races ? `<div class="podium-score">${row.total} pts</div>` : ""}
     </div>
@@ -80,25 +80,30 @@ function podiumStep(row, tone) {
 
 export function podiumMarkup(state) {
   const rows = state.standings || [];
-  const byPlace = (place) => rows.find((row) => row.place === place);
+  const at = (place) => rows.filter((row) => row.place === place);
+  const firsts = at(1);
+  const seconds = at(2);
+  const thirds = at(3);
   const rest = rows.filter((row) => row.place > 3);
   const waiting = !rows.some((row) => row.revealed);
+  const classic = firsts.length === 1 && seconds.length <= 1 && thirds.length <= 1;
+  const stage = classic
+    ? `${podiumStep(seconds[0], "silver")}${podiumStep(firsts[0], "gold")}${podiumStep(thirds[0], "bronze")}`
+    : `${firsts.map((row) => podiumStep(row, "gold")).join("")}${seconds.map((row) => podiumStep(row, "silver")).join("")}${thirds.map((row) => podiumStep(row, "bronze")).join("")}`;
   return `
     <div class="podium-screen">
       <header class="podium-head">
         <div class="podium-kicker">Championship</div>
         <h1>${waiting ? "Results" : "Final"}</h1>
       </header>
-      <div class="podium-stage">
-        ${podiumStep(byPlace(2), "silver")}
-        ${podiumStep(byPlace(1), "gold")}
-        ${podiumStep(byPlace(3), "bronze")}
+      <div class="podium-stage${classic ? "" : " is-tied"}">
+        ${stage}
       </div>
       ${rest.length ? `
         <ol class="podium-rest">
           ${rest.map((row) => `
             <li class="podium-rest-row ${row.revealed ? "" : "is-hidden"} ${row.fresh ? "is-fresh" : ""}">
-              <span class="podium-rest-place">${placeLabel(row.place)}</span>
+              <span class="podium-rest-place">${placeLabel(row.place, row.tied)}</span>
               <span class="podium-rest-name">${row.revealed ? escapeHtml(row.display_name) : ""}</span>
               ${row.revealed && row.races ? `<span class="podium-rest-score">${row.total} pts</span>` : ""}
             </li>

@@ -70,7 +70,7 @@ function render(state) {
         ${
           state.tournament_over
             ? (state.standings || []).map((row) =>
-                `<span>${escapeHtml(row.display_name)} ${placeLabel(row.place)}</span>`
+                `<span>${escapeHtml(row.display_name)} ${placeLabel(row.place, row.tied)}</span>`
               ).join("")
             : state.championship || round?.kind === "championship"
               ? (state.standings || []).map((row) =>

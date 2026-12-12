@@ -212,6 +212,16 @@ html, body {
   min-height: 0;
 }
 
+.podium-stage.is-tied {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  align-items: stretch;
+}
+
+.podium-stage.is-tied .podium-step {
+  height: auto;
+  min-height: 42%;
+}
+
 .podium-step {
   display: flex;
   flex-direction: column;

@@ -292,20 +292,20 @@ function renderSidebar() {
     ? `<h2>${state.tournament_over ? "Podium" : "Standings"}</h2>
        <p class="hint">${state.tournament_over
          ? "Reveal from last to first. The TV stays blank until you press Reveal next."
-         : "Rank every car 1st–6th. Lowest place total after all six lanes wins."}</p>
+         : "Rank every car 1st–6th. Lowest place total after all six lanes wins. Equal totals tie."}</p>
        ${state.tournament_over ? renderRevealDesk() : ""}
        <ul class="moving-on">
          ${(state.standings || []).map((row) => `
            <li class="chip ${row.revealed ? "" : "dim"} ${row.fresh ? "fresh" : ""}">
              <span>${escapeHtml(row.display_name)}</span>
-             <b>${state.tournament_over ? placeLabel(row.place) : row.races ? `${row.total} pts` : "—"}</b>
+             <b>${state.tournament_over ? placeLabel(row.place, row.tied) : row.races ? `${row.total} pts` : "—"}</b>
            </li>
          `).join("")}
        </ul>`
     : state.tournament_over
     ? `<h2>Podium</h2>
        <ul class="moving-on">
-         ${state.podium.map((row) => `<li class="chip"><span>${escapeHtml(row.display_name)}</span><b>${placeLabel(row.place)}</b></li>`).join("")}
+         ${state.podium.map((row) => `<li class="chip"><span>${escapeHtml(row.display_name)}</span><b>${placeLabel(row.place, row.tied)}</b></li>`).join("")}
        </ul>`
     : `<h2>Moving on</h2>
        <ul class="moving-on">
@@ -339,7 +339,7 @@ function renderRevealDesk() {
     <div class="reveal-desk">
       <div class="reveal-cue">
         <div class="kicker">${next ? "Next on TV" : "Reveal complete"}</div>
-        <div class="cue-place">${next ? placeLabel(next.place) : latest ? placeLabel(latest.place) : ""}</div>
+        <div class="cue-place">${next ? placeLabel(next.place, next.tied) : latest ? placeLabel(latest.place, latest.tied) : ""}</div>
         <div class="cue-name">${escapeHtml(next ? next.display_name : latest ? latest.display_name : "")}</div>
         ${next?.car ? `<div class="cue-car">${escapeHtml(next.car)}</div>` : ""}
         <p class="hint">${next ? "Say this, then reveal." : "Everyone is on the podium."}</p>

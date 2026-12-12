@@ -56,8 +56,14 @@ def roster(cars: int, per_driver: int) -> list[tuple[str, str]]:
     return entries
 
 
-def fill_heat(state: dict, heat: dict) -> dict:
+def finish_order(entries: list[dict], heat: dict) -> list[str]:
+    rank = {entry["id"]: index for index, entry in enumerate(entries)}
     racers = [lane["racer_id"] for lane in heat["lanes"] if lane["racer_id"]]
+    return sorted(racers, key=lambda racer_id: rank.get(racer_id, 10**9))
+
+
+def fill_heat(state: dict, heat: dict) -> dict:
+    racers = finish_order(state["racers"], heat)
     needed = places_needed(state, heat)
     for place, racer_id in enumerate(racers[:needed], start=1):
         state = apply_action(
@@ -118,6 +124,11 @@ def check_finished(state: dict, cars: int) -> list[str]:
     podium = view.get("podium") or []
     if [row.get("payout") for row in podium] != [40, 30, 20, 10]:
         errors.append(f"payouts { [row.get('payout') for row in podium] }")
+    totals = [row.get("total") for row in view.get("standings") or [] if row.get("races")]
+    if totals and len(set(totals)) != len(totals):
+        errors.append(f"championship totals tied {totals}")
+    if len(totals) == LANES and totals != [6, 12, 18, 24, 30, 36]:
+        errors.append(f"championship totals {totals}")
     if view.get("podium_next") is not None:
         errors.append("podium reveal did not finish")
     log_rows = [row for row in state.get("log") or [] if row.get("kind") == "result" and not row.get("voided")]
@@ -204,7 +215,7 @@ def overlay_poller(client: Client, stop: threading.Event, paths: list[str]) -> N
 
 def fill_heat_http(client: Client, view: dict) -> dict:
     heat = view["current_heat"]
-    racers = [lane["racer_id"] for lane in heat["lanes"] if lane["racer_id"]]
+    racers = finish_order(view.get("racers") or [], heat)
     needed = len(view.get("place_choices") or racers)
     for place, racer_id in enumerate(racers[:needed], start=1):
         view = client.act(

@@ -307,19 +307,57 @@ def championship_standings(state: dict[str, Any], rnd: dict[str, Any] | None) ->
             "seconds": seconds,
             "thirds": thirds,
         })
-    rows.sort(key=lambda row: (row["total"] if row["races"] else 99, -row["firsts"], -row["seconds"], -row["thirds"], row["display_name"].casefold()))
-    for index, row in enumerate(rows, start=1):
-        row["place"] = index
-        row["payout"] = PAYOUTS.get(index)
+    rows.sort(key=lambda row: (
+        row["total"] if row["races"] else 10**9,
+        row["display_name"].casefold(),
+    ))
+    dollars = allocate_pot(len(state["racers"]))
+    index = 0
+    while index < len(rows):
+        end = index + 1
+        while end < len(rows) and rows[end]["total"] == rows[index]["total"]:
+            end += 1
+        place = index + 1
+        size = end - index
+        pool = sum(dollars[slot - 1] for slot in range(place, place + size) if 1 <= slot <= 4)
+        each = pool // size if size else 0
+        for row in rows[index:end]:
+            row["place"] = place
+            row["tied"] = size > 1
+            row["payout"] = PAYOUTS.get(place) if size == 1 else None
+            row["payout_amount"] = each
+        index = end
     return rows
 
 
-def reveal_order(standings: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    return sorted(standings, key=lambda row: (-int(row.get("place") or 0), row.get("display_name", "").casefold()))
+def reveal_groups(standings: list[dict[str, Any]]) -> list[list[dict[str, Any]]]:
+    places = []
+    for row in standings:
+        place = int(row.get("place") or 0)
+        if place and place not in places:
+            places.append(place)
+    places.sort(reverse=True)
+    return [[row for row in standings if row.get("place") == place] for place in places]
+
+
+def reveal_cue(group: list[dict[str, Any]] | None) -> dict[str, Any] | None:
+    if not group:
+        return None
+    names = [row.get("display_name") or row.get("name") or "" for row in group]
+    first = group[0]
+    return {
+        "place": first.get("place"),
+        "tied": len(group) > 1,
+        "display_name": ", ".join(names),
+        "name": first.get("name"),
+        "car": "" if len(group) > 1 else first.get("car") or "",
+        "ids": [row["id"] for row in group],
+        "group_size": len(group),
+    }
 
 
 def clamped_reveal(state: dict[str, Any], standings: list[dict[str, Any]]) -> int:
-    total = len(standings)
+    total = len(reveal_groups(standings))
     try:
         count = int(state.get("podium_reveal") or 0)
     except (TypeError, ValueError):
@@ -328,17 +366,15 @@ def clamped_reveal(state: dict[str, Any], standings: list[dict[str, Any]]) -> in
 
 
 def apply_reveal(state: dict[str, Any], standings: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], dict[str, Any] | None, dict[str, Any] | None]:
-    order = reveal_order(standings)
+    groups = reveal_groups(standings)
     count = clamped_reveal(state, standings)
-    shown = {row["id"] for row in order[:count]}
+    shown = {row["id"] for group in groups[:count] for row in group}
+    fresh_ids = {row["id"] for row in groups[count - 1]} if count else set()
     for row in standings:
         row["revealed"] = row["id"] in shown
-        row["fresh"] = False
-    latest = order[count - 1] if count else None
-    nxt = order[count] if count < len(order) else None
-    if latest:
-        latest["fresh"] = True
-        latest["revealed"] = True
+        row["fresh"] = row["id"] in fresh_ids
+    latest = reveal_cue(groups[count - 1] if count else None)
+    nxt = reveal_cue(groups[count] if count < len(groups) else None)
     return standings, latest, nxt
 
 
@@ -494,8 +530,12 @@ def pot_sheet(car_count: int, standings: list[dict[str, Any]], finished: bool) -
         cents = amount * 100
         winner = ""
         if finished:
-            row = next((item for item in standings if item.get("place") == place), None)
-            winner = (row or {}).get("display_name") or ""
+            holders = [item for item in standings if item.get("place") == place]
+            names = [item.get("display_name") or "" for item in holders if item.get("display_name")]
+            if len(names) > 1:
+                winner = "Tie · " + " · ".join(names)
+            elif names:
+                winner = names[0]
         shares.append({
             "place": place,
             "percent": percent,
@@ -566,7 +606,7 @@ def decorate(state: dict[str, Any]) -> dict[str, Any]:
         "podium_next": next_reveal,
         "can_reveal_next": bool(tournament_over and next_reveal),
         "can_reveal_back": bool(tournament_over and clamped_reveal(state, standings) > 0),
-        "podium": standings[:4] if tournament_over else [],
+        "podium": [row for row in standings if (row.get("place") or 99) <= 4] if tournament_over else [],
         "log": list(ensure_log(state)),
         "recent_log": [entry for entry in reversed(ensure_log(state)) if entry.get("kind") == "result" and not entry.get("voided")][:12],
         "car_histories": car_histories(state),
@@ -763,11 +803,11 @@ def champ_round_if_finished(state: dict[str, Any]) -> dict[str, Any]:
 def reveal_podium(state: dict[str, Any], step: str) -> dict[str, Any]:
     rnd = champ_round_if_finished(state)
     standings = championship_standings(state, rnd)
-    total = len(standings)
+    total = len(reveal_groups(standings))
     current = clamped_reveal(state, standings)
     if step == "next":
         if current >= total:
-            raise ValueError("Every car is already on the podium")
+            raise ValueError("Everyone is already on the podium")
         state["podium_reveal"] = current + 1
     elif step == "back":
         state["podium_reveal"] = max(0, current - 1)

@@ -68,10 +68,8 @@ export function showCar(entry) {
   return Boolean(entry?.car) && entry.display_name !== entry.name;
 }
 
-export function placeLabel(place) {
-  if (place === 1) return "1st";
-  if (place === 2) return "2nd";
-  if (place === 3) return "3rd";
+export function placeLabel(place, tied = false) {
   if (!place) return "";
-  return `${place}th`;
+  const label = place === 1 ? "1st" : place === 2 ? "2nd" : place === 3 ? "3rd" : `${place}th`;
+  return tied ? `T-${label}` : label;
 }
