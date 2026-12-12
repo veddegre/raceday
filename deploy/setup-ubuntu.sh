@@ -8,18 +8,31 @@ fi
 
 REPO_URL="${REPO_URL:-https://github.com/veddegre/raceday.git}"
 APP_DIR=/opt/raceday
+SCRIPT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+git_in_app() {
+  git -c "safe.directory=$APP_DIR" -C "$APP_DIR" "$@"
+}
 
 if ! id -u raceday >/dev/null 2>&1; then
   useradd --system --home-dir "$APP_DIR" --shell /usr/sbin/nologin --user-group raceday
 fi
 
 apt-get update
-apt-get install -y python3 git
+apt-get install -y python3 git rsync
 
-if [[ ! -d "$APP_DIR/.git" ]]; then
+mkdir -p "$APP_DIR"
+
+if [[ "$SCRIPT_ROOT" != "$APP_DIR" ]]; then
+  rsync -a --delete \
+    --exclude raceday-state.json \
+    --exclude operator.password \
+    --exclude __pycache__ \
+    "$SCRIPT_ROOT/" "$APP_DIR/"
+elif [[ -d "$APP_DIR/.git" ]]; then
+  git_in_app pull --ff-only
+elif [[ ! -e "$APP_DIR/server.py" ]]; then
   git clone "$REPO_URL" "$APP_DIR"
-else
-  git -C "$APP_DIR" pull --ff-only
 fi
 
 chown -R raceday:raceday "$APP_DIR"
