@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Race Day · Overlay preview</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/preview.css" />
+  </head>
+  <body>
+    <header>
+      <div>
+        <strong>Overlay preview</strong>
+        <span>Sample heat so you can see size and layout. OBS still uses the live URLs.</span>
+      </div>
+      <nav>
+        <a href="/overlay/lanes">Lanes URL</a>
+        <a href="/overlay/bug">Bug URL</a>
+        <a href="/overlay/podium">Podium URL</a>
+      </nav>
+    </header>
+
+    <section>
+      <h1>Race canvas · 1920×1080</h1>
+      <p>Lanes 520×1080 at 0,0. Finish cam 1400×760 at 520,0. Start cam 1400×320 at 520,760.</p>
+      <div class="canvas-slot">
+        <div class="canvas">
+          <iframe class="lanes-frame" src="/overlay/lanes?demo=1" title="Lanes overlay"></iframe>
+          <div class="cam finish">Finish cam 1400×760</div>
+          <div class="cam start">Start cam 1400×320</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid">
+      <section>
+        <h1>Lanes · 520×1080</h1>
+        <p>Browser Source: <a href="/overlay/lanes">https://rd.vdrs.fyi/overlay/lanes</a></p>
+        <div class="slot lanes-slot">
+          <iframe src="/overlay/lanes?demo=1" title="Lanes"></iframe>
+        </div>
+      </section>
+      <section>
+        <h1>Heat bug · 500×170</h1>
+        <p>Browser Source: <a href="/overlay/bug">https://rd.vdrs.fyi/overlay/bug</a> — optional; the lanes column already has the heat title.</p>
+        <div class="slot bug-slot">
+          <iframe src="/overlay/bug?demo=1" title="Heat bug"></iframe>
+        </div>
+      </section>
+    </div>
+
+    <section>
+      <h1>Podium · 1920×1080</h1>
+      <p>Browser Source: <a href="/overlay/podium">https://rd.vdrs.fyi/overlay/podium</a> at 0,0 on the Podium scene. No cameras.</p>
+      <div class="canvas-slot">
+        <div class="canvas podium-canvas">
+          <iframe src="/overlay/podium?demo=1" title="Podium"></iframe>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>

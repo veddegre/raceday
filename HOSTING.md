@@ -72,6 +72,7 @@ Everything public is **https://rd.vdrs.fyi**.
 | Finish line phone | `https://rd.vdrs.fyi/score` |
 | OBS lanes | `https://rd.vdrs.fyi/overlay/lanes` |
 | OBS podium | `https://rd.vdrs.fyi/overlay/podium` |
+| Overlay preview | `https://rd.vdrs.fyi/preview` |
 | Results (optional) | `https://rd.vdrs.fyi/log` |
 
 OBS sizes and positions stay in [OBS-SETUP.md](OBS-SETUP.md).

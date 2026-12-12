@@ -249,6 +249,7 @@ class Handler(BaseHTTPRequestHandler):
             "/overlay/bug": "overlay-bug.html",
             "/overlay/podium": "overlay-podium.html",
             "/log": "log.html",
+            "/preview": "preview.html",
         }
         filename = routes.get(path)
         if filename:
@@ -287,6 +288,7 @@ def main() -> None:
     print(f"Password  {operator_password}  ({PASSWORD_PATH})", flush=True)
     print(f"Lanes     http://127.0.0.1:{PORT}/overlay/lanes", flush=True)
     print(f"Podium    http://127.0.0.1:{PORT}/overlay/podium", flush=True)
+    print(f"Preview   http://127.0.0.1:{PORT}/preview", flush=True)
     print(f"Combined  http://127.0.0.1:{PORT}/overlay", flush=True)
     print(f"Results   http://127.0.0.1:{PORT}/log", flush=True)
     server.serve_forever()

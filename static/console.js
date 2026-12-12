@@ -117,6 +117,7 @@ function render() {
           ${state.overlay_mode === "podium" ? "Show race overlay" : "Show full-screen podium"}
         </button>
         <a class="btn" href="/score">Finish line</a>
+        <a class="btn" href="/preview">Overlay preview</a>
         <a class="btn" href="/overlay/lanes">Lanes</a>
         <a class="btn" href="/overlay/podium">Podium</a>
         <a class="btn" href="/log">Results log</a>

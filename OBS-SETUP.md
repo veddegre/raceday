@@ -1,6 +1,7 @@
 # Race Day OBS — hand this to the stream person
 
 Site: **https://rd.vdrs.fyi**  
+Preview all overlays in a browser: **https://rd.vdrs.fyi/preview**  
 Canvas: **1920×1080**, 30 fps. Graphics stay in the **left column**. Do not put Browser Sources on top of the cameras.
 
 ---

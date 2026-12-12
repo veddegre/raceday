@@ -234,7 +234,9 @@ def run_http(base: str, password: str, cars: int, per_driver: int, pollers: int)
     pages = [
         "/",
         "/score",
+        "/preview",
         "/overlay/lanes",
+        "/overlay/bug",
         "/overlay/podium",
         "/overlay-lanes.css",
         "/overlay-lanes.js",

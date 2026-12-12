@@ -1,9 +1,10 @@
 import { pollState } from "./shared.js";
+import { demoPodiumState, useDemo } from "./overlay-demo.js";
 import { podiumMarkup } from "./overlay-parts.js";
 
 const root = document.getElementById("stage");
 
-pollState(render, 200);
+pollState((state) => render(useDemo ? demoPodiumState() : state), 200);
 
 function render(state) {
   if (state.tournament_over && (state.standings || []).length) {

@@ -18,6 +18,7 @@ Live (HTTPS):
 - Finish line: https://rd.vdrs.fyi/score
 - Lanes overlay: https://rd.vdrs.fyi/overlay/lanes
 - Podium: https://rd.vdrs.fyi/overlay/podium
+- Overlay preview: https://rd.vdrs.fyi/preview
 - Results log: https://rd.vdrs.fyi/log
 
 Local `python3 server.py` is http://127.0.0.1:8080/ (same paths).

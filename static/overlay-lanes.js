@@ -1,9 +1,10 @@
 import { pollState } from "./shared.js";
+import { demoHeatState, useDemo } from "./overlay-demo.js";
 import { escapeHtml, heatTitle, lanePlate, statusBlock } from "./overlay-parts.js";
 
 const root = document.getElementById("board");
 
-pollState(render, 200);
+pollState((state) => render(useDemo ? demoHeatState() : state), 200);
 
 function render(state) {
   const heat = state.current_heat;
