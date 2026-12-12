@@ -3,6 +3,7 @@ import { demoHeatState, useDemo } from "./overlay-demo.js";
 import { escapeHtml, heatTitle, lanePlate, statusBlock } from "./overlay-parts.js";
 
 const root = document.getElementById("board");
+let lastMarkup = "";
 
 pollState((state) => render(useDemo ? demoHeatState() : state), 200);
 
@@ -12,17 +13,14 @@ function render(state) {
   const live = heat && heat.status !== "complete" && !state.tournament_over;
   const status = statusBlock(state, round);
 
-  if (!heat) {
-    root.innerHTML = `
+  const markup = !heat
+    ? `
       <header class="head">
         <div class="kicker">Race Day</div>
         <h1>Waiting for the next heat</h1>
       </header>
-    `;
-    return;
-  }
-
-  root.innerHTML = `
+    `
+    : `
     <header class="head">
       <div class="head-top">
         <div class="kicker">${escapeHtml(round?.name || "Race Day")}</div>
@@ -38,4 +36,7 @@ function render(state) {
       <div class="names">${status.names}</div>
     </footer>
   `;
+  if (markup === lastMarkup) return;
+  lastMarkup = markup;
+  root.innerHTML = markup;
 }

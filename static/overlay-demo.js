@@ -32,7 +32,22 @@ export function demoHeatState() {
     lane_colors: COLORS,
     racers,
     advancing: racers.slice(0, 3),
-    current_round: { name: "Quarterfinals", heats: [{}, {}, {}, {}] },
+    current_round: {
+      name: "Quarterfinals",
+      heats: [
+        {
+          status: "complete",
+          lanes: racers.slice(0, 3).map((racer, index) => ({
+            lane: index + 1,
+            racer_id: racer.id,
+            place: index + 1,
+          })),
+        },
+        {},
+        {},
+        {},
+      ],
+    },
     current_heat: {
       number: 2,
       status: "live",

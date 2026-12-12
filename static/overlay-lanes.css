@@ -80,9 +80,30 @@ h1 {
 
 .names {
   margin-top: 4px;
-  font-size: clamp(13px, 1.8vh, 18px);
+  font-size: clamp(16px, 2.2vh, 22px);
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.2;
+}
+
+.ticker {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.ticker-track {
+  display: inline-flex;
+  width: max-content;
+  animation: ticker-move linear infinite;
+}
+
+.ticker-copy {
+  padding-right: 2.5em;
+  white-space: nowrap;
+}
+
+@keyframes ticker-move {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
 }
 
 .names span + span::before {

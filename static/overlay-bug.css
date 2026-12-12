@@ -72,6 +72,27 @@ h1 {
   line-height: 1.2;
 }
 
+.ticker {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.ticker-track {
+  display: inline-flex;
+  width: max-content;
+  animation: ticker-move linear infinite;
+}
+
+.ticker-copy {
+  padding-right: 2.5em;
+  white-space: nowrap;
+}
+
+@keyframes ticker-move {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
 .names span + span::before {
   content: "  ·  ";
   color: #6d7b8c;
