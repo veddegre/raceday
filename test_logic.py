@@ -7,6 +7,7 @@ from logic import (
     entry_display,
     pack_entries,
     pack_groups,
+    allocate_pot,
     pot_sheet,
 )
 
@@ -61,8 +62,8 @@ def play():
     assert [row["place"] for row in view["podium"]] == [1, 2, 3, 4]
     assert [row["payout"] for row in view["podium"]] == [40, 30, 20, 10]
     assert view["cars_entered"] == 8
-    assert view["pot"]["pot_text"] == "8.00"
-    assert [share["amount_text"] for share in view["pot"]["shares"]] == ["3.20", "2.40", "1.60", "0.80"]
+    assert view["pot"]["pot_text"] == "8"
+    assert [share["amount_text"] for share in view["pot"]["shares"]] == ["5", "2", "1", "0"]
     assert [share["winner"] for share in view["pot"]["shares"]] == [row["display_name"] for row in view["podium"]]
 
 
@@ -231,15 +232,23 @@ def test_replay():
 def test_pot_sheet():
     sheet = pot_sheet(25, [{"place": 1, "display_name": "Greg · 5"}], True)
     assert sheet["cars_entered"] == 25
-    assert sheet["pot_text"] == "25.00"
+    assert sheet["pot_text"] == "25"
     assert [share["percent"] for share in sheet["shares"]] == [40, 30, 20, 10]
-    assert [share["amount_text"] for share in sheet["shares"]] == ["10.00", "7.50", "5.00", "2.50"]
+    assert [share["amount_text"] for share in sheet["shares"]] == ["10", "8", "5", "2"]
     assert sheet["shares"][0]["winner"] == "Greg · 5"
     assert sheet["shares"][1]["winner"] == ""
     open_sheet = pot_sheet(25, [{"place": 1, "display_name": "Greg · 5"}], False)
     assert open_sheet["shares"][0]["winner"] == ""
-    odd = pot_sheet(7, [], False)
-    assert sum(share["cents"] for share in odd["shares"]) == odd["pot_cents"]
+    for cars in range(0, 121):
+        dollars = allocate_pot(cars)
+        assert sum(dollars) == cars
+        assert all(amount >= 0 for amount in dollars)
+        for higher, lower in zip(dollars, dollars[1:]):
+            if lower:
+                assert higher > lower
+    assert allocate_pot(8) == [5, 2, 1, 0]
+    assert allocate_pot(7) == [4, 2, 1, 0]
+    assert allocate_pot(9) == [4, 3, 2, 0]
 
 
 def test_placement_log():

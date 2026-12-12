@@ -257,8 +257,8 @@ function renderPot() {
     <h2>Pot</h2>
     <div class="pot">
       <div class="pot-total">
-        <span>${cars} × $${escapeHtml(pot.entry_fee_text || "1.00")}</span>
-        <strong>$${escapeHtml(pot.pot_text || "0.00")}</strong>
+        <span>${cars} × $${escapeHtml(pot.entry_fee_text || "1")}</span>
+        <strong>$${escapeHtml(pot.pot_text || "0")}</strong>
       </div>
       <ul class="pot-shares">
         ${shares.map((share) => `

@@ -453,22 +453,45 @@ def car_histories(state: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def money(cents: int) -> str:
-    return f"{cents / 100:.2f}"
+    return str(int(round(cents / 100)))
+
+
+def round_half_up(value: float) -> int:
+    return int(value + 0.5)
+
+
+def allocate_pot(car_count: int) -> list[int]:
+    pot = max(0, int(car_count)) * ENTRY_FEE
+    places = sorted(PAYOUTS)
+    dollars = [round_half_up(pot * PAYOUTS[place] / 100) for place in places]
+    while sum(dollars) > pot:
+        for index in range(len(dollars) - 1, -1, -1):
+            if dollars[index] > 0:
+                dollars[index] -= 1
+                break
+        else:
+            break
+    changed = True
+    while changed:
+        changed = False
+        for index in range(len(dollars) - 1, 0, -1):
+            if dollars[index] >= dollars[index - 1] and dollars[index] > 0:
+                dollars[index] -= 1
+                changed = True
+    while sum(dollars) < pot:
+        dollars[0] += 1
+    return dollars
 
 
 def pot_sheet(car_count: int, standings: list[dict[str, Any]], finished: bool) -> dict[str, Any]:
     cars = max(0, int(car_count))
     pot_cents = cars * ENTRY_FEE * 100
     places = sorted(PAYOUTS)
+    dollars = allocate_pot(cars)
     shares = []
-    allocated = 0
-    for index, place in enumerate(places):
+    for place, amount in zip(places, dollars):
         percent = PAYOUTS[place]
-        if index == len(places) - 1:
-            cents = pot_cents - allocated
-        else:
-            cents = (pot_cents * percent) // 100
-            allocated += cents
+        cents = amount * 100
         winner = ""
         if finished:
             row = next((item for item in standings if item.get("place") == place), None)
@@ -477,17 +500,17 @@ def pot_sheet(car_count: int, standings: list[dict[str, Any]], finished: bool) -
             "place": place,
             "percent": percent,
             "cents": cents,
-            "amount": cents / 100,
-            "amount_text": money(cents),
+            "amount": amount,
+            "amount_text": str(amount),
             "winner": winner,
         })
     return {
         "cars_entered": cars,
         "entry_fee": ENTRY_FEE,
-        "entry_fee_text": money(ENTRY_FEE * 100),
+        "entry_fee_text": str(ENTRY_FEE),
         "pot_cents": pot_cents,
-        "pot": pot_cents / 100,
-        "pot_text": money(pot_cents),
+        "pot": cars * ENTRY_FEE,
+        "pot_text": str(cars * ENTRY_FEE),
         "shares": shares,
     }
 
