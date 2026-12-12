@@ -78,15 +78,7 @@ One Browser Source: https://rd.vdrs.fyi/overlay/podium at **1920×1080**, positi
 
 When scoring starts the championship reveal, switch OBS to **Podium**. When they go back to racing, switch back to **Race**.
 
----
-
-## Not your job (but don’t put them on the TV)
-
-- Operator desk: https://rd.vdrs.fyi/
-- Finish-line phone: https://rd.vdrs.fyi/score
-- Results log: https://rd.vdrs.fyi/log
-
-Overlays update by themselves. If names freeze: right-click the Lanes source → Refresh.
+Overlays update on their own. If names freeze, right-click the Lanes source → Refresh.
 
 ---
 
