@@ -293,17 +293,21 @@ def championship_standings(state: dict[str, Any], rnd: dict[str, Any] | None) ->
     if not is_championship(rnd):
         return []
     totals: dict[str, list[int]] = {racer_id: [] for racer_id in championship_field(rnd)}
+    tiebreaks: dict[str, list[int]] = {racer_id: [] for racer_id in championship_field(rnd)}
     for heat in rnd["heats"]:
+        bucket = tiebreaks if heat.get("kind") == "tiebreak" else totals
         for lane in assigned_places(heat):
-            totals.setdefault(lane["racer_id"], []).append(int(lane["place"]))
+            bucket.setdefault(lane["racer_id"], []).append(int(lane["place"]))
     rows = []
     for racer_id, places in totals.items():
+        tb = tiebreaks.get(racer_id) or []
         firsts = places.count(1)
         seconds = places.count(2)
         thirds = places.count(3)
         rows.append({
             **entry_view(state, racer_id),
             "places": places,
+            "tiebreak_places": tb,
             "races": len(places),
             "total": sum(places),
             "firsts": firsts,
@@ -312,13 +316,14 @@ def championship_standings(state: dict[str, Any], rnd: dict[str, Any] | None) ->
         })
     rows.sort(key=lambda row: (
         row["total"] if row["races"] else 10**9,
+        tuple(row["tiebreak_places"]),
         row["display_name"].casefold(),
     ))
     dollars = allocate_pot(len(state["racers"]))
     index = 0
     while index < len(rows):
         end = index + 1
-        while end < len(rows) and rows[end]["total"] == rows[index]["total"]:
+        while end < len(rows) and standing_tie_key(rows[end]) == standing_tie_key(rows[index]):
             end += 1
         place = index + 1
         size = end - index
@@ -333,9 +338,18 @@ def championship_standings(state: dict[str, Any], rnd: dict[str, Any] | None) ->
     return rows
 
 
+def standing_tie_key(row: dict[str, Any]) -> tuple:
+    return (row["total"], tuple(row.get("tiebreak_places") or ()))
+
+
 def standings_have_ties(standings: list[dict[str, Any]]) -> bool:
-    totals = [row["total"] for row in standings if row.get("races")]
-    return len(totals) != len(set(totals))
+    seen: dict[tuple, int] = {}
+    for row in standings:
+        if not row.get("races"):
+            continue
+        key = standing_tie_key(row)
+        seen[key] = seen.get(key, 0) + 1
+    return any(count > 1 for count in seen.values())
 
 
 def tied_runoff_groups(standings: list[dict[str, Any]]) -> list[list[str]]:
@@ -343,8 +357,9 @@ def tied_runoff_groups(standings: list[dict[str, Any]]) -> list[list[str]]:
     raced = [row for row in standings if row.get("races")]
     index = 0
     while index < len(raced):
+        key = standing_tie_key(raced[index])
         end = index + 1
-        while end < len(raced) and raced[end]["total"] == raced[index]["total"]:
+        while end < len(raced) and standing_tie_key(raced[end]) == key:
             end += 1
         if end - index > 1:
             groups.append([row["id"] for row in raced[index:end]])
@@ -787,6 +802,8 @@ def replay_heat(state: dict[str, Any], heat_id: str) -> dict[str, Any]:
             other["status"] = "pending"
     void_log(state, heat_id=heat_id, kind="replay_heat")
     clear_heat_results(heat)
+    if is_championship(rnd) and heat.get("kind") != "tiebreak":
+        rnd["heats"] = [row for row in rnd["heats"] if row.get("kind") != "tiebreak"]
     state["current_round_id"] = rnd["id"]
     state["current_heat_id"] = heat_id
     state["overlay_mode"] = "race"
@@ -803,6 +820,7 @@ def replay_round(state: dict[str, Any], round_id: str = "") -> dict[str, Any]:
     if not any(heat_has_results(heat) for heat in rnd["heats"]):
         raise ValueError("This round has nothing to replay")
     void_log(state, round_id=rnd["id"], kind="replay_round")
+    rnd["heats"] = [heat for heat in rnd["heats"] if heat.get("kind") != "tiebreak"]
     for heat in rnd["heats"]:
         for lane in heat["lanes"]:
             lane["place"] = None

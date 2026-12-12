@@ -155,10 +155,16 @@ function render() {
     </header>
     <div class="head">
       <h1>${escapeHtml(heatHeading(round, heat))}</h1>
-      <p class="hint">${locked ? "Locked. Next heat loads on its own." : "Tap places as cars finish."}</p>
+      <p class="hint">${
+        locked
+          ? "Locked. Next heat loads on its own."
+          : heat.kind === "tiebreak"
+            ? "Tied on points. This runoff only breaks the tie."
+            : "Tap places as cars finish."
+      }</p>
     </div>
     <div class="lanes">
-      ${heat.lanes.map((lane) => {
+      ${(heat.kind === "tiebreak" ? heat.lanes.filter((lane) => lane.racer_id) : heat.lanes).map((lane) => {
         const color = colorForLane(state, lane.lane);
         const racer = state.racers.find((row) => row.id === lane.racer_id);
         const empty = !racer;

@@ -194,14 +194,14 @@ function renderHeat(heat) {
         locked
           ? "Locked"
           : tiebreak
-            ? "These cars are tied on points. Rank every car. The extra places break the tie."
+            ? "These cars are tied on championship points. Rank this runoff only. It does not add to the total."
             : championship
             ? "Each car runs every lane. Rank every car. Lowest place total wins."
             : "Tap 1st / 2nd / 3rd as cars finish"
       }</span>
     </div>
     <div class="lanes">
-      ${heat.lanes.map((lane) => {
+      ${(tiebreak ? heat.lanes.filter((lane) => lane.racer_id) : heat.lanes).map((lane) => {
         const color = colorForLane(state, lane.lane);
         const racer = state.racers.find((r) => r.id === lane.racer_id);
         const empty = !racer;

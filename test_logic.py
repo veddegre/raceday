@@ -315,9 +315,39 @@ def test_tied_championship():
     state = apply_action(state, {"type": "complete_heat", "heat_id": extra["id"]})
     view = decorate(state)
     assert view["tournament_over"]
-    assert len({row["total"] for row in view["standings"]}) == 6
+    assert {row["total"] for row in view["standings"]} == {21}
+    assert [row["place"] for row in view["standings"]] == [1, 2, 3, 4, 5, 6]
     assert not any(row["tied"] for row in view["standings"])
     assert [row["place"] for row in view["podium"]] == [1, 2, 3, 4]
+
+
+def test_tiebreak_keeps_championship_total():
+    state = empty_state()
+    for name in ["Ana", "Ben"]:
+        state = apply_action(state, {"type": "add_racer", "name": name})
+    state = apply_action(state, {"type": "start_tournament"})
+    ana, ben = state["racers"][0]["id"], state["racers"][1]["id"]
+    view = decorate(state)
+    for index, heat in enumerate(list(view["current_round"]["heats"])):
+        first, second = (ana, ben) if index % 2 == 0 else (ben, ana)
+        state = apply_action(state, {"type": "set_place", "heat_id": heat["id"], "racer_id": first, "place": 1})
+        state = apply_action(state, {"type": "set_place", "heat_id": heat["id"], "racer_id": second, "place": 2})
+        state = apply_action(state, {"type": "complete_heat", "heat_id": heat["id"]})
+    view = decorate(state)
+    assert not view["tournament_over"]
+    assert {row["total"] for row in view["standings"]} == {9}
+    extra = view["current_heat"]
+    assert extra["kind"] == "tiebreak"
+    state = apply_action(state, {"type": "set_place", "heat_id": extra["id"], "racer_id": ana, "place": 1})
+    state = apply_action(state, {"type": "set_place", "heat_id": extra["id"], "racer_id": ben, "place": 2})
+    state = apply_action(state, {"type": "complete_heat", "heat_id": extra["id"]})
+    view = decorate(state)
+    assert view["tournament_over"]
+    assert view["podium"][0]["name"] == "Ana"
+    assert view["podium"][0]["total"] == 9
+    assert view["podium"][1]["name"] == "Ben"
+    assert view["podium"][1]["total"] == 9
+    assert view["podium"][0]["payout"] == 40
 
 
 def test_department_field():
@@ -338,5 +368,6 @@ if __name__ == "__main__":
     test_pot_sheet()
     test_placement_log()
     test_tied_championship()
+    test_tiebreak_keeps_championship_total()
     test_department_field()
     print("ok")
