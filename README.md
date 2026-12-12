@@ -36,7 +36,7 @@ That will:
    (`useradd --system --user-group --home-dir /opt/raceday --shell /usr/sbin/nologin`)
 2. Clone or update `/opt/raceday`
 3. `chown -R raceday:raceday /opt/raceday`
-4. Ask for an operator password (blank = random)
+4. Ask for an operator password (blank = random). If one is already set, ask whether to replace it. Restart the service so a new password takes effect.
 5. Install `deploy/raceday.service` and `systemctl enable --now raceday`
 
 By hand:

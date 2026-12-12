@@ -38,15 +38,9 @@ fi
 chown -R raceday:raceday "$APP_DIR"
 
 PASSWORD_FILE="$APP_DIR/operator.password"
-if [[ -s "$PASSWORD_FILE" ]]; then
-  echo "Keeping existing $PASSWORD_FILE"
-else
-  pw=""
-  if [[ -t 0 ]]; then
-    echo -n "Operator password (leave blank to generate): "
-    read -r -s pw || true
-    echo
-  fi
+
+write_password() {
+  local pw="${1:-}"
   if [[ -z "$pw" ]]; then
     pw="$(python3 -c 'import secrets; a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; print("".join(secrets.choice(a) for _ in range(8)))')"
     echo "Generated operator password: $pw"
@@ -55,9 +49,35 @@ else
   printf '%s\n' "$pw" > "$PASSWORD_FILE"
   chown raceday:raceday "$PASSWORD_FILE"
   chmod 600 "$PASSWORD_FILE"
+}
+
+prompt_new_password() {
+  local pw=""
+  if [[ -t 0 ]]; then
+    echo -n "Operator password (leave blank to generate): "
+    read -r -s pw || true
+    echo
+  fi
+  write_password "$pw"
+}
+
+if [[ -s "$PASSWORD_FILE" ]]; then
+  replace=""
+  if [[ -t 0 ]]; then
+    echo -n "Operator password already set. Replace it? [y/N] "
+    read -r replace || true
+  fi
+  if [[ "$replace" =~ ^[Yy] ]]; then
+    prompt_new_password
+  else
+    echo "Keeping existing $PASSWORD_FILE"
+  fi
+else
+  prompt_new_password
 fi
 
 install -m 644 "$APP_DIR/deploy/raceday.service" /etc/systemd/system/raceday.service
 systemctl daemon-reload
-systemctl enable --now raceday
+systemctl enable raceday
+systemctl restart raceday
 systemctl status raceday --no-pager
