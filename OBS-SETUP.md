@@ -1,7 +1,7 @@
 # Race Day OBS — hand this to the stream person
 
-Site: **https://rd.vdrs.fyi**  
-Preview: **https://rd.vdrs.fyi/preview**  
+Share this page: **https://rd.vdrs.fyi/obs**  
+Visual preview: **https://rd.vdrs.fyi/preview**  
 Canvas: **1920×1080**, 30 fps.
 
 Make **two scenes**. They are different layouts:

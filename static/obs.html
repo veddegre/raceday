@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Race Day · OBS setup</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/preview.css" />
+  </head>
+  <body class="guide">
+    <header>
+      <div>
+        <strong>OBS setup</strong>
+        <span>Two scenes, two layouts. Canvas 1920×1080, 30 fps. All URLs are https://rd.vdrs.fyi</span>
+      </div>
+      <nav>
+        <a href="/preview">Open visual preview</a>
+      </nav>
+    </header>
+
+    <section>
+      <p class="scene">Start here</p>
+      <h1>Look at the layouts, then build two scenes in OBS</h1>
+      <p><a href="/preview">https://rd.vdrs.fyi/preview</a> shows Race (names + cameras) and Podium (full screen, no cameras) with sample graphics.</p>
+      <ul>
+        <li><b>Race</b> — names in a left column, two cameras on the right. Use this for the whole event except the final reveal.</li>
+        <li><b>Podium</b> — one full-screen graphic, no cameras. Switch here only for the championship reveal.</li>
+      </ul>
+      <p>Do not put the podium overlay on the Race scene, and do not put cameras on the Podium scene.</p>
+    </section>
+
+    <section>
+      <h1>Browser Sources</h1>
+      <table>
+        <thead>
+          <tr><th>Scene</th><th>What</th><th>URL</th><th>Size</th><th>Position</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Race</td>
+            <td>Lanes</td>
+            <td><a href="/overlay/lanes">https://rd.vdrs.fyi/overlay/lanes</a></td>
+            <td>520×1080</td>
+            <td>0, 0</td>
+          </tr>
+          <tr>
+            <td>Podium</td>
+            <td>Podium</td>
+            <td><a href="/overlay/podium">https://rd.vdrs.fyi/overlay/podium</a></td>
+            <td>1920×1080</td>
+            <td>0, 0</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>Use <b>https</b>. If a source is blank, it is usually http, or “Shutdown source when not visible” is on. Lanes: FPS 30, no custom CSS, shutdown off, refresh when scene active off.</p>
+    </section>
+
+    <section>
+      <h1>Cameras</h1>
+      <pre>START                                          FINISH
+[webcam]  ===== 24 ft, 6 lanes =====  [webcam]
+ faces DOWN the track                 looks BACK up the track</pre>
+      <ul>
+        <li>Finish cam (main picture): all six lanes and a few feet before the gate. 1400×760 at 520, 0.</li>
+        <li>Start cam (lower strip): the start gate. 1400×320 at 520, 760.</li>
+        <li>Turn off autofocus and auto-exposure. Start at 720p 30fps.</li>
+      </ul>
+      <p>If the webcams are on other laptops, use <a href="https://vdo.ninja/">VDO.Ninja</a> view links as Browser Sources at those same sizes.</p>
+    </section>
+
+    <section>
+      <p class="scene">OBS scene · Race</p>
+      <h1>Add sources bottom to top</h1>
+      <ol>
+        <li>Finish cam</li>
+        <li>Start cam</li>
+        <li>Lanes Browser Source</li>
+      </ol>
+      <p>OBS → Settings → Video: base and output 1920×1080, 30 fps.</p>
+    </section>
+
+    <section>
+      <p class="scene">OBS scene · Podium</p>
+      <h1>Full screen, no cameras</h1>
+      <p>One Browser Source: <a href="/overlay/podium">https://rd.vdrs.fyi/overlay/podium</a> at 1920×1080, position 0, 0. This page is blank until championship is over, then names reveal one at a time.</p>
+      <p>When scoring starts the reveal, switch OBS to Podium. When they go back to racing, switch back to Race.</p>
+    </section>
+
+    <section>
+      <h1>Before the first heat</h1>
+      <ol>
+        <li>Left column shows a heat title and six lanes. Nothing covers the cameras.</li>
+        <li>Finish cam is large upper-right; start cam is the strip under it.</li>
+        <li>Switch to Podium (full screen), then back to Race (both cameras return).</li>
+        <li>If names freeze on Race, right-click Lanes → Refresh.</li>
+        <li>If a USB camera drops, plug the finish cam into the computer itself, not a cheap hub.</li>
+      </ol>
+    </section>
+  </body>
+</html>

@@ -250,6 +250,7 @@ class Handler(BaseHTTPRequestHandler):
             "/overlay/podium": "overlay-podium.html",
             "/log": "log.html",
             "/preview": "preview.html",
+            "/obs": "obs.html",
         }
         filename = routes.get(path)
         if filename:
