@@ -57,6 +57,8 @@ def roster(cars: int, per_driver: int) -> list[tuple[str, str]]:
 
 
 def finish_order(entries: list[dict], heat: dict) -> list[str]:
+    # Rank the car, not the lane. Championship rotates every car through every
+    # lane; scoring 1st–6th by lane number makes every total 21 and forces a tie-break.
     rank = {entry["id"]: index for index, entry in enumerate(entries)}
     racers = [lane["racer_id"] for lane in heat["lanes"] if lane["racer_id"]]
     return sorted(racers, key=lambda racer_id: rank.get(racer_id, 10**9))
@@ -104,7 +106,10 @@ def check_finished(state: dict, cars: int) -> list[str]:
     if view.get("overlay_mode") != "podium":
         errors.append("overlay did not switch to podium")
     champ = next((rnd for rnd in state["rounds"] if rnd.get("kind") == "championship"), None)
-    if not champ or len(champ["heats"]) != 6:
+    if champ and any(heat.get("kind") == "tiebreak" for heat in champ["heats"]):
+        errors.append("load test scored by lane; championship should not need a tie-break")
+    scheduled = [heat for heat in (champ["heats"] if champ else []) if heat.get("kind") != "tiebreak"]
+    if not champ or len(scheduled) != 6:
         errors.append("championship is not six races")
     else:
         field = [lane["racer_id"] for lane in champ["heats"][0]["lanes"] if lane["racer_id"]]
@@ -112,7 +117,7 @@ def check_finished(state: dict, cars: int) -> list[str]:
             for racer_id in field:
                 lanes = {
                     lane["lane"]
-                    for heat in champ["heats"]
+                    for heat in scheduled
                     for lane in heat["lanes"]
                     if lane["racer_id"] == racer_id
                 }
@@ -228,6 +233,7 @@ def run_http(base: str, password: str, cars: int, per_driver: int, pollers: int)
     client = Client(base, password)
     pages = [
         "/",
+        "/score",
         "/overlay/lanes",
         "/overlay/podium",
         "/overlay-lanes.css",
@@ -290,6 +296,15 @@ def run_http(base: str, password: str, cars: int, per_driver: int, pollers: int)
         errors.append("overlay did not switch to podium")
     if [row.get("payout") for row in view.get("podium") or []] != [40, 30, 20, 10]:
         errors.append("payouts are wrong")
+    champ_heats = []
+    for rnd in view.get("rounds") or []:
+        if rnd.get("kind") == "championship" or rnd.get("name") == "Championship":
+            champ_heats = rnd.get("heats") or []
+    if any(heat.get("kind") == "tiebreak" for heat in champ_heats):
+        errors.append("load test scored by lane; championship should not need a tie-break")
+    totals = [row.get("total") for row in view.get("standings") or [] if row.get("races")]
+    if totals and len(set(totals)) != len(totals):
+        errors.append(f"championship totals tied {totals}")
     lanes = view.get("current_heat", {}).get("lanes") or []
     if lanes and {lane["lane"] for lane in lanes} != {1, 2, 3, 4, 5, 6}:
         errors.append("lanes overlay is missing a lane")

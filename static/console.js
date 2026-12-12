@@ -113,7 +113,7 @@ function render() {
     ? carsLine
     : state.tournament_over
       ? `Final results · ${carsLine}`
-      : `${round?.name || ""} · ${state.championship ? "Race" : "Heat"} ${heat?.number || "—"} · ${carsLine}`;
+      : `${round?.name || ""} · ${heat?.kind === "tiebreak" ? "Tie-break" : `${state.championship ? "Race" : "Heat"} ${heat?.number || "—"}`} · ${carsLine}`;
 
   app.innerHTML = `
     <header class="topbar">
@@ -127,6 +127,7 @@ function render() {
         <button class="btn ${state.overlay_mode === "podium" ? "btn-primary" : ""}" ${state.can_show_podium ? "" : "disabled"} data-act="overlay">
           ${state.overlay_mode === "podium" ? "Show race overlay" : "Show full-screen podium"}
         </button>
+        <a class="btn" href="/score">Finish line</a>
         <a class="btn" href="/overlay/lanes">Lanes</a>
         <a class="btn" href="/overlay/podium">Podium</a>
         <a class="btn" href="/log">Results log</a>
@@ -193,15 +194,19 @@ function renderHeat(heat) {
   const locked = heat.status === "complete";
   const championship = state.championship;
   const places = state.place_choices || [1, 2, 3];
-  const unit = championship ? "Race" : "Heat";
+  const tiebreak = heat.kind === "tiebreak";
+  const unit = tiebreak ? "Tie-break" : championship ? "Race" : "Heat";
+  const scheduled = (round.heats || []).filter((row) => row.kind !== "tiebreak").length || round.heats.length;
 
   return `
     <div class="heat-title">
-      <h1>${escapeHtml(round.name)} · ${unit} ${heat.number} of ${round.heats.length}</h1>
+      <h1>${escapeHtml(round.name)} · ${tiebreak ? "Tie-break" : `${unit} ${heat.number} of ${scheduled}`}</h1>
       <span class="hint">${
         locked
           ? "Locked"
-          : championship
+          : tiebreak
+            ? "These cars are tied on points. Rank every car. The extra places break the tie."
+            : championship
             ? "Each car runs every lane. Rank every car. Lowest place total wins."
             : "Tap 1st / 2nd / 3rd as cars finish"
       }</span>
@@ -237,7 +242,7 @@ function renderHeat(heat) {
     </div>
     <div class="heat-actions">
       <button class="btn btn-ok" data-act="complete" ${state.can_complete_heat && !locked ? "" : "disabled"}>
-        ${championship ? "Lock race · rotate lanes" : "Lock heat · top 3 move on"}
+        ${heat.kind === "tiebreak" ? "Lock tie-break" : championship ? "Lock race · rotate lanes" : "Lock heat · top 3 move on"}
       </button>
       <button class="btn" data-act="replay-heat" ${state.can_replay_heat ? "" : "disabled"}>
         Replay this ${championship ? "race" : "heat"}
@@ -281,7 +286,7 @@ function renderSidebar() {
          ${round.heats.map((heat) => `
            <li>
              <button class="${heat.id === state.current_heat_id ? "current" : ""} ${heat.status === "complete" ? "done" : ""}" data-heat="${heat.id}">
-               ${state.championship ? "Race" : "Heat"} ${heat.number} · ${heat.status}
+               ${heat.kind === "tiebreak" ? "Tie-break" : state.championship ? "Race" : "Heat"} ${heat.number} · ${heat.status}
              </button>
            </li>
          `).join("")}
@@ -292,7 +297,7 @@ function renderSidebar() {
     ? `<h2>${state.tournament_over ? "Podium" : "Standings"}</h2>
        <p class="hint">${state.tournament_over
          ? "Reveal from last to first. The TV stays blank until you press Reveal next."
-         : "Rank every car 1st–6th. Lowest place total after all six lanes wins. Equal totals tie."}</p>
+         : "Rank every car 1st–6th. Lowest place total after all six lanes wins. Tied cars run again."}</p>
        ${state.tournament_over ? renderRevealDesk() : ""}
        <ul class="moving-on">
          ${(state.standings || []).map((row) => `

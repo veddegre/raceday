@@ -89,6 +89,7 @@ When championship starts the reveal, switch OBS to **Podium**. When they go back
 ## Operator vs stream
 
 - **Scoring / admin:** `https://raceday.YOURDOMAIN/` — password, not shown on the TV.
+- **Finish line phone:** `https://raceday.YOURDOMAIN/score` — places and lock only.
 - **Results log (optional):** `https://raceday.YOURDOMAIN/log`
 - Overlays update by themselves. If a browser source is stuck, right-click it → Refresh.
 

@@ -18,8 +18,10 @@ export function championshipRound(state, round) {
 
 export function heatTitle(state, heat, round) {
   if (!heat) return "Waiting for the next heat";
+  if (heat.kind === "tiebreak") return "Tie-break";
   const kind = state.championship ? "Race" : "Heat";
-  const total = round ? ` of ${round.heats.length}` : "";
+  const scheduled = (round?.heats || []).filter((row) => row.kind !== "tiebreak").length || round?.heats.length;
+  const total = scheduled ? ` of ${scheduled}` : "";
   return `${kind} ${heat.number}${total}`;
 }
 

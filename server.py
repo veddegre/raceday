@@ -4,6 +4,7 @@
   python3 server.py
 
 Operator:  http://127.0.0.1:8080/
+Finish:    http://127.0.0.1:8080/score
 OBS overlays:
   lanes   http://127.0.0.1:8080/overlay/lanes
   podium  http://127.0.0.1:8080/overlay/podium
@@ -242,6 +243,7 @@ class Handler(BaseHTTPRequestHandler):
     def _serve_static(self, path: str) -> None:
         routes = {
             "/": "console.html",
+            "/score": "score.html",
             "/overlay": "overlay.html",
             "/overlay/lanes": "overlay-lanes.html",
             "/overlay/bug": "overlay-bug.html",
@@ -281,6 +283,7 @@ def main() -> None:
         ) from exc
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     print(f"Operator  http://127.0.0.1:{PORT}/", flush=True)
+    print(f"Finish    http://127.0.0.1:{PORT}/score", flush=True)
     print(f"Password  {operator_password}  ({PASSWORD_PATH})", flush=True)
     print(f"Lanes     http://127.0.0.1:{PORT}/overlay/lanes", flush=True)
     print(f"Podium    http://127.0.0.1:{PORT}/overlay/podium", flush=True)

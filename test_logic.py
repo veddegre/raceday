@@ -280,7 +280,8 @@ def test_tied_championship():
         state = apply_action(state, {"type": "add_racer", "name": name})
     state = apply_action(state, {"type": "start_tournament"})
     view = decorate(state)
-    for heat in view["current_round"]["heats"]:
+    scheduled = list(view["current_round"]["heats"])
+    for heat in scheduled:
         for lane in heat["lanes"]:
             if lane["racer_id"]:
                 state = apply_action(
@@ -294,21 +295,29 @@ def test_tied_championship():
                 )
         state = apply_action(state, {"type": "complete_heat", "heat_id": heat["id"]})
     view = decorate(state)
+    assert not view["tournament_over"]
+    assert view["overlay_mode"] == "race"
+    extra = view["current_heat"]
+    assert extra["kind"] == "tiebreak"
+    assert extra["number"] == 7
     assert {row["total"] for row in view["standings"]} == {21}
-    assert {row["place"] for row in view["standings"]} == {1}
-    assert all(row["tied"] for row in view["standings"])
-    assert all(row["payout"] is None for row in view["standings"])
-    paid = {row["payout_amount"] for row in view["standings"]}
-    assert len(paid) == 1
-    assert view["podium_next"]["tied"]
-    assert view["podium_next"]["place"] == 1
-    assert "Ana" in view["podium_next"]["display_name"]
-    assert "Finn" in view["podium_next"]["display_name"]
-    state = apply_action(state, {"type": "reveal_podium", "step": "next"})
+    for lane in extra["lanes"]:
+        if lane["racer_id"]:
+            state = apply_action(
+                state,
+                {
+                    "type": "set_place",
+                    "heat_id": extra["id"],
+                    "racer_id": lane["racer_id"],
+                    "place": lane["lane"],
+                },
+            )
+    state = apply_action(state, {"type": "complete_heat", "heat_id": extra["id"]})
     view = decorate(state)
-    assert all(row["revealed"] for row in view["standings"])
-    assert view["podium_next"] is None
-    assert view["pot"]["shares"][0]["winner"].startswith("Tie")
+    assert view["tournament_over"]
+    assert len({row["total"] for row in view["standings"]}) == 6
+    assert not any(row["tied"] for row in view["standings"])
+    assert [row["place"] for row in view["podium"]] == [1, 2, 3, 4]
 
 
 def test_department_field():

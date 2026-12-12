@@ -173,19 +173,22 @@ def championship_lane_order(racer_ids: list[str], shift: int) -> list[str | None
     return assignment
 
 
-def make_heat(number: int, racer_ids: list[str | None]) -> dict[str, Any]:
+def make_heat(number: int, racer_ids: list[str | None], kind: str = "") -> dict[str, Any]:
     padded: list[str | None] = list(racer_ids)
     while len(padded) < LANES:
         padded.append(None)
     lanes = []
     for lane in range(1, LANES + 1):
         lanes.append({"lane": lane, "racer_id": padded[lane - 1], "place": None})
-    return {
+    heat = {
         "id": new_id(),
         "number": number,
         "status": "pending",
         "lanes": lanes,
     }
+    if kind:
+        heat["kind"] = kind
+    return heat
 
 
 def make_championship_round(round_number: int, racer_ids: list[str]) -> dict[str, Any]:
@@ -328,6 +331,43 @@ def championship_standings(state: dict[str, Any], rnd: dict[str, Any] | None) ->
             row["payout_amount"] = each
         index = end
     return rows
+
+
+def standings_have_ties(standings: list[dict[str, Any]]) -> bool:
+    totals = [row["total"] for row in standings if row.get("races")]
+    return len(totals) != len(set(totals))
+
+
+def tied_runoff_groups(standings: list[dict[str, Any]]) -> list[list[str]]:
+    groups: list[list[str]] = []
+    raced = [row for row in standings if row.get("races")]
+    index = 0
+    while index < len(raced):
+        end = index + 1
+        while end < len(raced) and raced[end]["total"] == raced[index]["total"]:
+            end += 1
+        if end - index > 1:
+            groups.append([row["id"] for row in raced[index:end]])
+        index = end
+    groups.reverse()
+    return groups
+
+
+def queue_championship_tiebreaks(state: dict[str, Any], rnd: dict[str, Any]) -> bool:
+    groups = tied_runoff_groups(championship_standings(state, rnd))
+    if not groups:
+        return False
+    for group in groups:
+        rnd["heats"].append(make_heat(len(rnd["heats"]) + 1, group, kind="tiebreak"))
+    return True
+
+
+def championship_heats_done(rnd: dict[str, Any] | None) -> bool:
+    return bool(rnd and is_championship(rnd) and rnd["heats"] and all(heat["status"] == "complete" for heat in rnd["heats"]))
+
+
+def championship_resolved(state: dict[str, Any], rnd: dict[str, Any] | None) -> bool:
+    return championship_heats_done(rnd) and not standings_have_ties(championship_standings(state, rnd))
 
 
 def reveal_groups(standings: list[dict[str, Any]]) -> list[list[dict[str, Any]]]:
@@ -564,10 +604,7 @@ def decorate(state: dict[str, Any]) -> dict[str, Any]:
         last_round if is_championship(last_round) else None
     )
     standings = championship_standings(state, champ_round)
-    tournament_over = bool(
-        champ_round
-        and all(h["status"] == "complete" for h in champ_round["heats"])
-    )
+    tournament_over = championship_resolved(state, champ_round)
     standings, latest_reveal, next_reveal = apply_reveal(state, standings)
 
     return {
@@ -782,7 +819,7 @@ def set_overlay(state: dict[str, Any], mode: str) -> dict[str, Any]:
     if mode not in ("race", "podium"):
         raise ValueError("Overlay must be race or podium")
     last = state["rounds"][-1] if state["rounds"] else None
-    finished = bool(is_championship(last) and last and all(heat["status"] == "complete" for heat in last["heats"]))
+    finished = championship_resolved(state, last)
     if mode == "podium" and not finished:
         raise ValueError("Full-screen podium is available after the championship")
     state["overlay_mode"] = mode
@@ -795,8 +832,8 @@ def champ_round_if_finished(state: dict[str, Any]) -> dict[str, Any]:
     last = state["rounds"][-1] if state["rounds"] else None
     if not is_championship(last) or not last:
         raise ValueError("Podium reveal is available after the championship")
-    if not all(heat["status"] == "complete" for heat in last["heats"]):
-        raise ValueError("Finish every championship race before the reveal")
+    if not championship_resolved(state, last):
+        raise ValueError("Finish every championship race, including tie-breaks, before the reveal")
     return last
 
 
@@ -840,8 +877,15 @@ def complete_heat(state: dict[str, Any], heat_id: str) -> dict[str, Any]:
         nxt["status"] = "live"
         state["current_heat_id"] = nxt["id"]
     elif is_championship(rnd) and all(heat["status"] == "complete" for heat in rnd["heats"]):
-        state["overlay_mode"] = "podium"
-        state["podium_reveal"] = 0
+        if queue_championship_tiebreaks(state, rnd):
+            follow = next_pending_heat(rnd)
+            if follow:
+                follow["status"] = "live"
+                state["current_heat_id"] = follow["id"]
+            state["overlay_mode"] = "race"
+        else:
+            state["overlay_mode"] = "podium"
+            state["podium_reveal"] = 0
     return state
 
 

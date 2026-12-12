@@ -13,6 +13,7 @@ python3 server.py
 ```
 
 - Operator: http://127.0.0.1:8080/
+- Finish line scoring: http://127.0.0.1:8080/score
 - Lanes overlay: http://127.0.0.1:8080/overlay/lanes
 - Podium: http://127.0.0.1:8080/overlay/podium
 - Results log: http://127.0.0.1:8080/log

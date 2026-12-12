@@ -68,7 +68,8 @@ Replace the host with yours.
 
 | Computer | URL |
 |---|---|
-| Scoring | `https://raceday.YOURDOMAIN/` |
+| Scoring desk | `https://raceday.YOURDOMAIN/` |
+| Finish line phone | `https://raceday.YOURDOMAIN/score` |
 | OBS lanes | `https://raceday.YOURDOMAIN/overlay/lanes` |
 | OBS podium | `https://raceday.YOURDOMAIN/overlay/podium` |
 | Results (optional) | `https://raceday.YOURDOMAIN/log` |
@@ -94,5 +95,5 @@ On campus Wi‑Fi use [VDO.Ninja](https://vdo.ninja/):
 1. Phone on campus Wi‑Fi opens `https://raceday.YOURDOMAIN/overlay/lanes`.
 2. Operator password works (printed on server start, or `operator.password` in the data dir).
 3. OBS browser sources use **https** and “Shutdown source when not visible” is off.
-4. Lock a test heat; overlays update.
+4. Phone at the finish opens `/score`, taps places, and locks a test heat; overlays update.
 5. `cloudflared` and `raceday` both set to start on boot.
