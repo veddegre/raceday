@@ -1,3 +1,4 @@
+from load_test import run_in_process
 from logic import (
     apply_action,
     championship_lane_order,
@@ -264,6 +265,13 @@ def test_placement_log():
     assert next(row["place"] for row in official if row["name"] == "Ana") == 2
 
 
+def test_department_field():
+    result = run_in_process(24, 3)
+    assert result["ok"], result["errors"]
+    assert result["cars"] == 24
+    assert "Championship" in result["rounds"]
+
+
 if __name__ == "__main__":
     test_pack_groups()
     play()
@@ -274,4 +282,5 @@ if __name__ == "__main__":
     test_replay()
     test_pot_sheet()
     test_placement_log()
+    test_department_field()
     print("ok")

@@ -18,6 +18,7 @@ import json
 import os
 import secrets
 import sys
+import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -40,6 +41,7 @@ LOGIN_LIMIT = 8
 sessions: dict[str, float] = {}
 login_failures: dict[str, list[float]] = {}
 operator_password = ""
+state_lock = threading.Lock()
 
 
 def load_state() -> dict:
@@ -176,7 +178,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         path = urlparse(self.path).path
         if path == "/api/state":
-            self._send_json(200, decorate(state))
+            with state_lock:
+                payload = decorate(state)
+            self._send_json(200, payload)
             return
         if path == "/api/session":
             self._send_json(200, {"ok": self._authorized()})
@@ -203,9 +207,11 @@ class Handler(BaseHTTPRequestHandler):
             return
         try:
             action = self._read_json()
-            state = apply_action(state, action)
-            save_state(state)
-            self._send_json(200, decorate(state))
+            with state_lock:
+                state = apply_action(state, action)
+                save_state(state)
+                payload = decorate(state)
+            self._send_json(200, payload)
         except ValueError as exc:
             self._send_json(400, {"error": str(exc)})
         except json.JSONDecodeError:

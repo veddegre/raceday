@@ -19,6 +19,19 @@ python3 server.py
 
 On first run it asks for an operator password. Leave it blank to generate one. Either way it is stored in `operator.password`. systemd has no terminal, so a service start without that file generates a password (see the journal).
 
+Load a 96-car field (logic only, does not wipe a live event):
+
+```bash
+python3 load_test.py
+python3 test_logic.py
+```
+
+Against a running server (this **resets** race state):
+
+```bash
+python3 load_test.py --http http://127.0.0.1:8080 --reset
+```
+
 ---
 
 ## Ubuntu VM (keep it running)
