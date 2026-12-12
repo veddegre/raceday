@@ -62,7 +62,18 @@ h1 {
   letter-spacing: -0.02em;
 }
 
+.scene {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #e10600;
+}
+
 p { margin: 0 0 12px; }
+
+a { color: #f4f7fb; font-weight: 800; }
 
 .canvas-slot {
   width: calc(1920px * var(--scale));

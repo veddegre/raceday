@@ -1,17 +1,24 @@
 # Race Day OBS — hand this to the stream person
 
 Site: **https://rd.vdrs.fyi**  
-Preview all overlays in a browser: **https://rd.vdrs.fyi/preview**  
-Canvas: **1920×1080**, 30 fps. Graphics stay in the **left column**. Do not put Browser Sources on top of the cameras.
+Preview: **https://rd.vdrs.fyi/preview**  
+Canvas: **1920×1080**, 30 fps.
+
+Make **two scenes**. They are different layouts:
+
+- **Race** — names in a left column, two cameras on the right. This is the whole event except the final reveal.
+- **Podium** — one full-screen graphic, no cameras. Switch here only for the championship reveal.
+
+Do not put the podium overlay on the Race scene, and do not put cameras on the Podium scene.
 
 ---
 
-## Your two URLs (Browser Sources)
+## Browser Sources
 
-| What | URL | Size | Position |
-|---|---|---|---|
-| Lanes (names + heat) | https://rd.vdrs.fyi/overlay/lanes | **520×1080** | **0, 0** |
-| Podium (championship only) | https://rd.vdrs.fyi/overlay/podium | **1920×1080** | **0, 0** |
+| Scene | What | URL | Size | Position |
+|---|---|---|---|---|
+| **Race** | Lanes | https://rd.vdrs.fyi/overlay/lanes | **520×1080** | **0, 0** |
+| **Podium** | Podium | https://rd.vdrs.fyi/overlay/podium | **1920×1080** | **0, 0** |
 
 Use **https**. If a source is blank, it is almost always `http` or “Shutdown source when not visible” left on.
 
@@ -38,7 +45,7 @@ If the webcams are on other laptops (campus Wi‑Fi), use [VDO.Ninja](https://vd
 
 Settings → Video: Base **1920×1080**, Output **1920×1080**, FPS **30**.
 
-Two scenes: **Race** and **Podium**.
+Create the two scenes below. Race is cameras + a 520px name column. Podium is a full 1920×1080 takeover.
 
 ---
 
@@ -74,11 +81,26 @@ Do **not** add `https://rd.vdrs.fyi/overlay` or `/overlay/bug`. Those sit on the
 
 ## Scene: Podium
 
-One Browser Source: https://rd.vdrs.fyi/overlay/podium at **1920×1080**, position **0, 0**. No cameras.
+Full screen. **No cameras.** One Browser Source only:
 
-When scoring starts the championship reveal, switch OBS to **Podium**. When they go back to racing, switch back to **Race**.
+https://rd.vdrs.fyi/overlay/podium — **1920×1080** at **0, 0**
 
-Overlays update on their own. If names freeze, right-click the Lanes source → Refresh.
+```
+0                                                              1920
++----------------------------------------------------------------+  0
+|                                                                |
+|                         PODIUM                                 |
+|                     1920 × 1080                                |
+|              (no cameras on this scene)                        |
+|                                                                |
++----------------------------------------------------------------+  1080
+```
+
+This page is blank until championship is over, then names reveal one at a time.
+
+When scoring starts the reveal, switch OBS to **Podium**. When they go back to racing, switch OBS back to **Race**.
+
+On the Race scene, if names freeze: right-click Lanes → Refresh.
 
 ---
 
