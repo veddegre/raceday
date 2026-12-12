@@ -6,7 +6,6 @@
 Operator:  http://127.0.0.1:8080/
 OBS overlays:
   lanes   http://127.0.0.1:8080/overlay/lanes
-  heat    http://127.0.0.1:8080/overlay/bug
   podium  http://127.0.0.1:8080/overlay/podium
   combined fallback http://127.0.0.1:8080/overlay
 """
@@ -278,7 +277,6 @@ def main() -> None:
     print(f"Operator  http://127.0.0.1:{PORT}/", flush=True)
     print(f"Password  {operator_password}  ({PASSWORD_PATH})", flush=True)
     print(f"Lanes     http://127.0.0.1:{PORT}/overlay/lanes", flush=True)
-    print(f"Heat bug  http://127.0.0.1:{PORT}/overlay/bug", flush=True)
     print(f"Podium    http://127.0.0.1:{PORT}/overlay/podium", flush=True)
     print(f"Combined  http://127.0.0.1:{PORT}/overlay", flush=True)
     print(f"Results   http://127.0.0.1:{PORT}/log", flush=True)

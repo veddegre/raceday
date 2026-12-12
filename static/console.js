@@ -128,7 +128,6 @@ function render() {
           ${state.overlay_mode === "podium" ? "Show race overlay" : "Show full-screen podium"}
         </button>
         <a class="btn" href="/overlay/lanes">Lanes</a>
-        <a class="btn" href="/overlay/bug">Heat</a>
         <a class="btn" href="/overlay/podium">Podium</a>
         <a class="btn" href="/log">Results log</a>
         <button class="btn btn-danger" data-act="reset">Reset</button>
@@ -186,7 +185,7 @@ function renderHeat(heat) {
   if (!heat) {
     return `
       <div class="heat-title"><h1>No heat yet</h1></div>
-      <p class="hint">Add at least two cars, then create heats. In OBS, add <code>/overlay/lanes</code> and <code>/overlay/bug</code> as separate browser sources so each can be sized and placed on its own.</p>
+      <p class="hint">Add at least two cars, then create heats. In OBS, add <code>/overlay/lanes</code> as one Browser Source on the left. Do not put graphics over the cameras.</p>
     `;
   }
 

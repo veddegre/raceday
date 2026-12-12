@@ -14,7 +14,6 @@ python3 server.py
 
 - Operator: http://127.0.0.1:8080/
 - Lanes overlay: http://127.0.0.1:8080/overlay/lanes
-- Heat bug: http://127.0.0.1:8080/overlay/bug
 - Podium: http://127.0.0.1:8080/overlay/podium
 - Results log: http://127.0.0.1:8080/log
 

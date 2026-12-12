@@ -19,16 +19,75 @@ html, body {
   height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  background: rgba(7, 9, 12, 0.96);
 }
 
-.waiting {
-  margin: auto;
-  background: rgba(7, 9, 12, 0.92);
-  border-left: 6px solid #e10600;
-  padding: 14px 16px;
-  font-size: clamp(20px, 5vw, 34px);
+.head,
+.foot {
+  flex: 0 0 auto;
+  padding: clamp(10px, 1.4vh, 16px) clamp(12px, 2.4vw, 16px);
+}
+
+.head {
+  border-bottom: 4px solid #e10600;
+}
+
+.head-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.kicker,
+.status-kicker {
+  font-size: clamp(11px, 1.5vh, 15px);
   font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #c5ced8;
+}
+
+h1 {
+  margin: 4px 0 0;
+  font-size: clamp(22px, 3.4vh, 36px);
+  line-height: 0.95;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.live {
+  background: #e10600;
+  color: #fff;
+  font-size: clamp(10px, 1.3vh, 13px);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 3px 7px;
+}
+
+.lanes {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px 0;
+}
+
+.foot {
+  border-top: 1px solid #2c3542;
+}
+
+.names {
+  margin-top: 4px;
+  font-size: clamp(13px, 1.8vh, 18px);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.names span + span::before {
+  content: "  ·  ";
+  color: #6d7b8c;
 }
 
 .plate {
@@ -51,7 +110,7 @@ html, body {
 }
 
 .lane-num {
-  font-size: clamp(28px, 8vw, 52px);
+  font-size: clamp(24px, 4.6vh, 48px);
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 0.85;
@@ -59,7 +118,7 @@ html, body {
 
 .lane-color {
   margin-top: 2px;
-  font-size: clamp(10px, 2.4vw, 14px);
+  font-size: clamp(10px, 1.4vh, 13px);
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -70,11 +129,11 @@ html, body {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 0 clamp(10px, 3vw, 16px);
+  padding: 0 clamp(10px, 2.4vw, 16px);
 }
 
 .name {
-  font-size: clamp(22px, 7vw, 44px);
+  font-size: clamp(18px, 3.6vh, 38px);
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 0.95;
@@ -85,7 +144,7 @@ html, body {
 
 .car {
   margin-top: 3px;
-  font-size: clamp(13px, 3vw, 18px);
+  font-size: clamp(12px, 1.7vh, 16px);
   font-weight: 700;
   color: #b7c2d0;
 }
@@ -100,12 +159,12 @@ html, body {
 }
 
 .place {
-  font-size: clamp(18px, 4.6vw, 32px);
+  font-size: clamp(16px, 2.8vh, 28px);
   font-weight: 800;
 }
 
 .advances {
-  font-size: clamp(10px, 2.2vw, 13px);
+  font-size: clamp(10px, 1.3vh, 12px);
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;

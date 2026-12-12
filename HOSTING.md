@@ -70,7 +70,6 @@ Replace the host with yours.
 |---|---|
 | Scoring | `https://raceday.YOURDOMAIN/` |
 | OBS lanes | `https://raceday.YOURDOMAIN/overlay/lanes` |
-| OBS heat bug | `https://raceday.YOURDOMAIN/overlay/bug` |
 | OBS podium | `https://raceday.YOURDOMAIN/overlay/podium` |
 | Results (optional) | `https://raceday.YOURDOMAIN/log` |
 

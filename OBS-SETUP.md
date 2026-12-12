@@ -4,6 +4,8 @@ Hand this to the person running the stream. Canvas is **1920×1080**. Two webcam
 
 Use the public HTTPS hostname from [HOSTING.md](HOSTING.md). Replace `raceday.YOURDOMAIN` below with yours.
 
+Graphics stay in the **left column**. Do not put Browser Sources on top of the cameras.
+
 ---
 
 ## Physical cameras
@@ -43,25 +45,24 @@ Add sources **bottom to top** (first = back):
 | 1 | Finish cam | Video capture device | Finish webcam | 1400×760 | 520, 0 |
 | 2 | Start cam | Video capture device | Start webcam | 1400×320 | 520, 760 |
 | 3 | Lanes | Browser | `https://raceday.YOURDOMAIN/overlay/lanes` | 520×1080 | 0, 0 |
-| 4 | Heat bug | Browser | `https://raceday.YOURDOMAIN/overlay/bug` | 500×170 | 540, 40 |
 
 ```
 0                         520                              1920
 +-------------------------+----------------------------------+  0
-|                         |                                  |
+| Heat · LIVE             |                                  |
 |                         |         FINISH CAM               |
-|      LANES              |         1400 × 760               |
-|      520 × 1080         |     Heat bug 500×170 at 540,40   |
+| Lanes 1–6               |         1400 × 760               |
+| names + colors          |                                  |
 |                         |                                  |
-|                         +----------------------------------+  760
+| Moving on / standings   +----------------------------------+  760
 |                         |         START CAM                |
 |                         |         1400 × 320               |
 +-------------------------+----------------------------------+  1080
 ```
 
-**Browser source settings (both overlays):**
+**Lanes browser source:**
 
-- Width / height: as in the table (do not use 1920×1080 for these two)
+- Width / height: **520×1080**
 - FPS: 30
 - Custom CSS: leave blank
 - Shutdown source when not visible: **off**
@@ -69,7 +70,7 @@ Add sources **bottom to top** (first = back):
 
 **Webcam transform:** right-click → Transform → Edit transform. Set position and size to the table. Crop so you fill the pane (no black bars). Finish cam should be cars coming at you; start cam should be the gate.
 
-Do **not** add `/overlay` (the combined page) on this scene. That overlay fights the two-camera layout.
+Do **not** add `/overlay` or `/overlay/bug` on this scene. Those pages sit on top of the picture.
 
 ---
 
@@ -95,9 +96,8 @@ When championship starts the reveal, switch OBS to **Podium**. When they go back
 
 ## Race-day check
 
-1. Lanes overlay shows six empty or named lanes.
-2. Heat bug shows the current heat title.
-3. Finish cam is the large upper-right picture; start cam is the strip under it.
-4. Names on the left do not cover either camera.
-5. Switching to Podium fills the screen; switching back to Race restores both cameras.
-6. USB: if a camera drops, plug finish cam into a port on the computer itself (not a cheap hub).
+1. Left column shows the heat title, six lanes, and who is moving on. Nothing covers the cameras.
+2. Finish cam is the large upper-right picture; start cam is the strip under it.
+3. Names on the left do not cover either camera.
+4. Switching to Podium fills the screen; switching back to Race restores both cameras.
+5. USB: if a camera drops, plug finish cam into a port on the computer itself (not a cheap hub).

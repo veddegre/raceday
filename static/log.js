@@ -40,7 +40,6 @@ function render() {
       <div class="top-actions">
         <a class="btn" href="/">Operator</a>
         <a class="btn" href="/overlay/lanes">Lanes</a>
-        <a class="btn" href="/overlay/bug">Heat</a>
         <a class="btn" href="/overlay/podium">Podium</a>
       </div>
     </header>
