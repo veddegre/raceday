@@ -2,15 +2,7 @@
 
 Hand this to the person running the stream. Canvas is **1920×1080**. Two webcams: finish (looking back up the track) and start (looking down the track).
 
-If the app is on the public internet (campus Wi‑Fi), use the HTTPS URLs in [HOSTING.md](HOSTING.md) instead of `127.0.0.1`.
-
-If you are still on one laptop:
-
-```bash
-python3 server.py
-```
-
-Then use `127.0.0.1` below.
+Use the public HTTPS hostname from [HOSTING.md](HOSTING.md). Replace `raceday.YOURDOMAIN` below with yours.
 
 ---
 
@@ -50,8 +42,8 @@ Add sources **bottom to top** (first = back):
 | ---: | --- | --- | --- | ---: | ---: |
 | 1 | Finish cam | Video capture device | Finish webcam | 1400×760 | 520, 0 |
 | 2 | Start cam | Video capture device | Start webcam | 1400×320 | 520, 760 |
-| 3 | Lanes | Browser | `http://127.0.0.1:8080/overlay/lanes` | 520×1080 | 0, 0 |
-| 4 | Heat bug | Browser | `http://127.0.0.1:8080/overlay/bug` | 500×170 | 540, 40 |
+| 3 | Lanes | Browser | `https://raceday.YOURDOMAIN/overlay/lanes` | 520×1080 | 0, 0 |
+| 4 | Heat bug | Browser | `https://raceday.YOURDOMAIN/overlay/bug` | 500×170 | 540, 40 |
 
 ```
 0                         520                              1920
@@ -77,7 +69,7 @@ Add sources **bottom to top** (first = back):
 
 **Webcam transform:** right-click → Transform → Edit transform. Set position and size to the table. Crop so you fill the pane (no black bars). Finish cam should be cars coming at you; start cam should be the gate.
 
-Do **not** add `http://127.0.0.1:8080/overlay` on this scene. That combined overlay fights the two-camera layout.
+Do **not** add `/overlay` (the combined page) on this scene. That overlay fights the two-camera layout.
 
 ---
 
@@ -85,7 +77,7 @@ Do **not** add `http://127.0.0.1:8080/overlay` on this scene. That combined over
 
 | Order | Source name | Type | URL | Size | Position |
 | ---: | --- | --- | --- | ---: | ---: |
-| 1 | Podium | Browser | `http://127.0.0.1:8080/overlay/podium` | 1920×1080 | 0, 0 |
+| 1 | Podium | Browser | `https://raceday.YOURDOMAIN/overlay/podium` | 1920×1080 | 0, 0 |
 
 No cameras. Scoring operator reveals cars one at a time from the Race Day admin page.
 
@@ -95,18 +87,17 @@ When championship starts the reveal, switch OBS to **Podium**. When they go back
 
 ## Operator vs stream
 
-- **Scoring / admin:** `http://127.0.0.1:8080/` (password on that laptop). This is not shown on the TV.
-- **Results log (optional):** `http://127.0.0.1:8080/log`
+- **Scoring / admin:** `https://raceday.YOURDOMAIN/` — password, not shown on the TV.
+- **Results log (optional):** `https://raceday.YOURDOMAIN/log`
 - Overlays update by themselves. If a browser source is stuck, right-click it → Refresh.
 
 ---
 
 ## Race-day check
 
-1. `python3 server.py` is running and the operator page loads.
-2. Lanes overlay shows six empty or named lanes.
-3. Heat bug shows the current heat title.
-4. Finish cam is the large upper-right picture; start cam is the strip under it.
-5. Names on the left do not cover either camera.
-6. Switching to Podium fills the screen; switching back to Race restores both cameras.
-7. USB: if a camera drops, plug finish cam into a port on the computer itself (not a cheap hub).
+1. Lanes overlay shows six empty or named lanes.
+2. Heat bug shows the current heat title.
+3. Finish cam is the large upper-right picture; start cam is the strip under it.
+4. Names on the left do not cover either camera.
+5. Switching to Podium fills the screen; switching back to Race restores both cameras.
+6. USB: if a camera drops, plug finish cam into a port on the computer itself (not a cheap hub).

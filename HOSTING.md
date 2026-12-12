@@ -74,7 +74,7 @@ Replace the host with yours.
 | OBS podium | `https://raceday.YOURDOMAIN/overlay/podium` |
 | Results (optional) | `https://raceday.YOURDOMAIN/log` |
 
-OBS sizes and positions stay in [OBS-SETUP.md](OBS-SETUP.md). Only the hostname changes from `127.0.0.1`.
+OBS sizes and positions stay in [OBS-SETUP.md](OBS-SETUP.md).
 
 ---
 
