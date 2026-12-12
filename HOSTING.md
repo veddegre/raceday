@@ -1,6 +1,6 @@
 # Host Race Day behind a Cloudflare Tunnel
 
-Run the app on **your server**. Do not open port 8080. Cloudflare Tunnel gives start, finish, and OBS laptops `https://raceday.YOURDOMAIN` on campus Wi‑Fi.
+Run the app on **your server**. Do not open port 8080. Cloudflare Tunnel gives start, finish, and OBS laptops **https://rd.vdrs.fyi** on campus Wi‑Fi.
 
 Webcams still do **not** go through this tunnel. They go laptop → VDO.Ninja → OBS (see below).
 
@@ -41,7 +41,7 @@ Do not open port 8080 on the firewall. The Cloudflare Tunnel should be the only 
 ## Cloudflare Tunnel
 
 1. Create a tunnel in Zero Trust → Networks → Tunnels (or `cloudflared tunnel create raceday`).
-2. Public hostname, for example `raceday.YOURDOMAIN`, HTTP service `http://127.0.0.1:8080`.
+2. Public hostname `rd.vdrs.fyi`, HTTP service `http://127.0.0.1:8080`.
 3. Install `cloudflared` as a service on the same machine as Race Day.
 
 Example `config.yml`:
@@ -51,7 +51,7 @@ tunnel: TUNNEL_UUID
 credentials-file: /home/YOUR_USER/.cloudflare/TUNNEL_UUID.json
 
 ingress:
-  - hostname: raceday.YOURDOMAIN
+  - hostname: rd.vdrs.fyi
     service: http://127.0.0.1:8080
   - service: http_status:404
 ```
@@ -64,15 +64,15 @@ Do **not** put Cloudflare Access (email login) on this hostname. OBS Browser Sou
 
 ## Who opens what
 
-Replace the host with yours.
+Everything public is **https://rd.vdrs.fyi**.
 
 | Computer | URL |
 |---|---|
-| Scoring desk | `https://raceday.YOURDOMAIN/` |
-| Finish line phone | `https://raceday.YOURDOMAIN/score` |
-| OBS lanes | `https://raceday.YOURDOMAIN/overlay/lanes` |
-| OBS podium | `https://raceday.YOURDOMAIN/overlay/podium` |
-| Results (optional) | `https://raceday.YOURDOMAIN/log` |
+| Scoring desk | `https://rd.vdrs.fyi/` |
+| Finish line phone | `https://rd.vdrs.fyi/score` |
+| OBS lanes | `https://rd.vdrs.fyi/overlay/lanes` |
+| OBS podium | `https://rd.vdrs.fyi/overlay/podium` |
+| Results (optional) | `https://rd.vdrs.fyi/log` |
 
 OBS sizes and positions stay in [OBS-SETUP.md](OBS-SETUP.md).
 
@@ -92,7 +92,7 @@ On campus Wi‑Fi use [VDO.Ninja](https://vdo.ninja/):
 
 ## Race-day check
 
-1. Phone on campus Wi‑Fi opens `https://raceday.YOURDOMAIN/overlay/lanes`.
+1. Phone on campus Wi‑Fi opens `https://rd.vdrs.fyi/overlay/lanes`.
 2. Operator password works (printed on server start, or `operator.password` in the data dir).
 3. OBS browser sources use **https** and “Shutdown source when not visible” is off.
 4. Phone at the finish opens `/score`, taps places, and locks a test heat; overlays update.

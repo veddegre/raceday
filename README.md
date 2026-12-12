@@ -12,11 +12,15 @@ Scoring and OBS overlays for a six-lane Hot Wheels race. Heats of six, top three
 python3 server.py
 ```
 
-- Operator: http://127.0.0.1:8080/
-- Finish line scoring: http://127.0.0.1:8080/score
-- Lanes overlay: http://127.0.0.1:8080/overlay/lanes
-- Podium: http://127.0.0.1:8080/overlay/podium
-- Results log: http://127.0.0.1:8080/log
+Live (HTTPS):
+
+- Operator: https://rd.vdrs.fyi/
+- Finish line: https://rd.vdrs.fyi/score
+- Lanes overlay: https://rd.vdrs.fyi/overlay/lanes
+- Podium: https://rd.vdrs.fyi/overlay/podium
+- Results log: https://rd.vdrs.fyi/log
+
+Local `python3 server.py` is http://127.0.0.1:8080/ (same paths).
 
 On first run it asks for an operator password. Leave it blank to generate one. Either way it is stored in `operator.password`. systemd has no terminal, so a service start without that file generates a password (see the journal).
 
@@ -30,7 +34,7 @@ python3 test_logic.py
 Against a running server (this **resets** race state):
 
 ```bash
-python3 load_test.py --http http://127.0.0.1:8080 --reset
+python3 load_test.py --http https://rd.vdrs.fyi --reset
 ```
 
 ---
@@ -86,4 +90,4 @@ Do not publish port 8080. Put a Cloudflare Tunnel in front (`http://127.0.0.1:80
 
 Canvas **1920×1080**, two webcams (finish looking back up the track, start looking down). Source sizes and positions: [OBS-SETUP.md](OBS-SETUP.md).
 
-On campus Wi‑Fi, OBS browser sources use the public HTTPS hostname. Cameras on the start/finish laptops go through VDO.Ninja, not the tunnel.
+On campus Wi‑Fi, OBS browser sources use **https://rd.vdrs.fyi**. Cameras on the start/finish laptops go through VDO.Ninja, not the tunnel.

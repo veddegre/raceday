@@ -8,8 +8,8 @@ In-process (does not touch a live event):
 
 Against a running server (wipes operator state — use only on a test box):
 
-    python3 load_test.py --http http://127.0.0.1:8080 --reset
-    python3 load_test.py --http https://raceday.YOURDOMAIN --reset --password SECRET
+    python3 load_test.py --http https://rd.vdrs.fyi --reset
+    python3 load_test.py --http https://rd.vdrs.fyi --reset --password SECRET
 
 OBS-style overlay pollers run in the background during the HTTP run.
 """
