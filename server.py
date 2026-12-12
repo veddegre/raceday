@@ -13,10 +13,12 @@ OBS overlays:
 
 from __future__ import annotations
 
+import getpass
 import hmac
 import json
 import os
 import secrets
+import sys
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -60,16 +62,30 @@ def save_state(current: dict) -> None:
     tmp.replace(STATE_PATH)
 
 
+def generate_password() -> str:
+    alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+    return "".join(secrets.choice(alphabet) for _ in range(8))
+
+
 def load_password() -> str:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
     if PASSWORD_PATH.is_file():
         saved = PASSWORD_PATH.read_text(encoding="utf-8").strip()
         if saved:
             return saved
-    alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-    generated = "".join(secrets.choice(alphabet) for _ in range(8))
-    PASSWORD_PATH.write_text(generated + "\n", encoding="utf-8")
+    chosen = ""
+    if sys.stdin.isatty():
+        try:
+            chosen = getpass.getpass("Operator password (leave blank to generate): ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print(flush=True)
+            chosen = ""
+    if not chosen:
+        chosen = generate_password()
+        print(f"Generated operator password: {chosen}", flush=True)
+    PASSWORD_PATH.write_text(chosen + "\n", encoding="utf-8")
     PASSWORD_PATH.chmod(0o600)
-    return generated
+    return chosen
 
 
 def password_matches(candidate: str) -> bool:

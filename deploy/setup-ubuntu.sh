@@ -24,10 +24,27 @@ fi
 
 chown -R raceday:raceday "$APP_DIR"
 
+PASSWORD_FILE="$APP_DIR/operator.password"
+if [[ -s "$PASSWORD_FILE" ]]; then
+  echo "Keeping existing $PASSWORD_FILE"
+else
+  pw=""
+  if [[ -t 0 ]]; then
+    echo -n "Operator password (leave blank to generate): "
+    read -r -s pw || true
+    echo
+  fi
+  if [[ -z "$pw" ]]; then
+    pw="$(python3 -c 'import secrets; a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; print("".join(secrets.choice(a) for _ in range(8)))')"
+    echo "Generated operator password: $pw"
+  fi
+  umask 077
+  printf '%s\n' "$pw" > "$PASSWORD_FILE"
+  chown raceday:raceday "$PASSWORD_FILE"
+  chmod 600 "$PASSWORD_FILE"
+fi
+
 install -m 644 "$APP_DIR/deploy/raceday.service" /etc/systemd/system/raceday.service
 systemctl daemon-reload
 systemctl enable --now raceday
 systemctl status raceday --no-pager
-echo
-echo "Operator password:"
-journalctl -u raceday -n 40 --no-pager | grep -E "Password" || true

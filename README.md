@@ -18,7 +18,7 @@ python3 server.py
 - Podium: http://127.0.0.1:8080/overlay/podium
 - Results log: http://127.0.0.1:8080/log
 
-The operator password is printed on start and stored in `operator.password`.
+On first run it asks for an operator password. Leave it blank to generate one. Either way it is stored in `operator.password`. systemd has no terminal, so a service start without that file generates a password (see the journal).
 
 ---
 
@@ -36,7 +36,8 @@ That will:
    (`useradd --system --user-group --home-dir /opt/raceday --shell /usr/sbin/nologin`)
 2. Clone or update `/opt/raceday`
 3. `chown -R raceday:raceday /opt/raceday`
-4. Install `deploy/raceday.service` and `systemctl enable --now raceday`
+4. Ask for an operator password (blank = random)
+5. Install `deploy/raceday.service` and `systemctl enable --now raceday`
 
 By hand:
 
