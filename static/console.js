@@ -5,7 +5,6 @@ let state = null;
 let error = "";
 let nameDraft = "";
 let carDraft = "";
-let passwordDraft = "";
 let unlocked = false;
 let lastKey = "";
 
@@ -36,55 +35,45 @@ async function act(action) {
 }
 
 function renderLogin() {
-  const key = `login|${error}|${passwordDraft}|${unlocked}`;
-  if (key === lastKey && document.getElementById("password-input")) return;
-  lastKey = key;
-  const active = document.activeElement;
-  const keepPassword = active && active.id === "password-input";
-  const caret = keepPassword ? active.selectionStart : null;
-
+  const err = document.getElementById("login-error");
+  if (document.getElementById("login-form")) {
+    if (err) err.textContent = error;
+    return;
+  }
+  lastKey = "login";
   app.innerHTML = `
     <div class="login-wrap">
       <header class="login-bar">
         <strong>Race Day</strong>
         <span>Scoring</span>
       </header>
-      <form class="login-card" id="login-form">
+      <form class="login-card" id="login-form" autocomplete="off">
         <h1>Score the race</h1>
         <p class="hint">Enter the operator password. The TV overlays stay open.</p>
         <label for="password-input">Password</label>
-        <input id="password-input" type="password" autocomplete="current-password" value="${escapeAttr(passwordDraft)}" />
-        ${error ? `<p class="error">${escapeHtml(error)}</p>` : ""}
+        <input id="password-input" name="raceday-operator" type="password" autocomplete="off" />
+        <p class="error" id="login-error">${escapeHtml(error)}</p>
         <button class="btn btn-primary" type="submit">Unlock controls</button>
       </form>
     </div>
   `;
 
   const input = document.getElementById("password-input");
-  input?.addEventListener("input", () => {
-    passwordDraft = input.value;
-  });
   document.getElementById("login-form")?.addEventListener("submit", async (event) => {
     event.preventDefault();
     error = "";
     try {
       await login(input.value);
       unlocked = true;
-      passwordDraft = "";
       lastKey = "";
       render();
     } catch (err) {
       error = err.message;
-      lastKey = "";
-      render();
+      const box = document.getElementById("login-error");
+      if (box) box.textContent = error;
     }
   });
-  if (keepPassword) {
-    input?.focus();
-    if (caret != null) input.setSelectionRange(caret, caret);
-  } else {
-    input?.focus();
-  }
+  input?.focus();
 }
 
 function render() {
